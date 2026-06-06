@@ -1,0 +1,4168 @@
+<!doctype html>
+<html lang="id" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dari Data ke Prediksi - Simulasi Machine Learning</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/_sdk/element_sdk.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        box-sizing: border-box;
+        font-family: "Poppins", sans-serif;
+      }
+
+      .mono-font {
+        font-family: "JetBrains Mono", monospace;
+      }
+
+      .gradient-bg {
+        background: linear-gradient(
+          135deg,
+          #0f172a 0%,
+          #1e293b 50%,
+          #0f172a 100%
+        );
+      }
+
+      .glass-card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .glow-text {
+        text-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+      }
+
+      .pulse-glow {
+        animation: pulseGlow 2s ease-in-out infinite;
+      }
+
+      @keyframes pulseGlow {
+        0%,
+        100% {
+          box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+        }
+        50% {
+          box-shadow: 0 0 40px rgba(59, 130, 246, 0.6);
+        }
+      }
+
+      .float-animation {
+        animation: float 3s ease-in-out infinite;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+
+      .data-particle {
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        animation: particleMove 3s linear infinite;
+      }
+
+      @keyframes particleMove {
+        0% {
+          transform: translateX(0) translateY(0);
+          opacity: 1;
+        }
+        100% {
+          transform: translateX(100px) translateY(-50px);
+          opacity: 0;
+        }
+      }
+
+      .draggable {
+        cursor: grab;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+
+      .draggable:active {
+        cursor: grabbing;
+        transform: scale(1.05);
+      }
+
+      .draggable.dragging {
+        opacity: 0.7;
+        transform: scale(1.1);
+      }
+
+      .drop-zone {
+        transition: all 0.3s ease;
+      }
+
+      .drop-zone.drag-over {
+        background: rgba(59, 130, 246, 0.2);
+        border-color: #3b82f6;
+        transform: scale(1.02);
+      }
+
+      .progress-bar {
+        background: linear-gradient(
+          90deg,
+          #3b82f6 0%,
+          #8b5cf6 50%,
+          #ec4899 100%
+        );
+        background-size: 200% 100%;
+        animation: gradientMove 2s linear infinite;
+      }
+
+      @keyframes gradientMove {
+        0% {
+          background-position: 0% 0%;
+        }
+        100% {
+          background-position: 200% 0%;
+        }
+      }
+
+      .neural-node {
+        transition: all 0.3s ease;
+      }
+
+      .neural-node.active {
+        fill: #22c55e;
+        filter: drop-shadow(0 0 8px #22c55e);
+      }
+
+      .connection-line {
+        stroke-dasharray: 5;
+        animation: dash 1s linear infinite;
+      }
+
+      .connection-line.active {
+        stroke: #22c55e;
+        stroke-width: 3;
+      }
+
+      @keyframes dash {
+        to {
+          stroke-dashoffset: -10;
+        }
+      }
+
+      .neural-node.pulse {
+        animation: pulseNode 0.5s ease;
+      }
+
+      @keyframes pulseNode {
+        0% {
+          r: 12;
+        }
+
+        50% {
+          r: 15;
+        }
+
+        100% {
+          r: 12;
+        }
+      }
+
+      .keyboard-key {
+        transition: all 0.1s ease;
+      }
+
+      .keyboard-key:active {
+        transform: translateY(2px);
+        background: #3b82f6;
+      }
+
+      .slide-in {
+        animation: slideIn 0.5s ease-out;
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+
+      .fade-in {
+        animation: fadeIn 0.5s ease-out;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .italic-word {
+        font-style: italic;
+      }
+
+      .success-animation {
+        animation: successPulse 0.5s ease-out;
+      }
+
+      @keyframes successPulse {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.1);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      .before-after-slider {
+        position: relative;
+        overflow: hidden;
+      }
+
+      .slider-handle {
+        cursor: ew-resize;
+      }
+
+      .toast {
+        animation:
+          toastIn 0.3s ease-out,
+          toastOut 0.3s ease-in 2.7s;
+      }
+
+      @keyframes toastIn {
+        from {
+          transform: translateY(-100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      @keyframes toastOut {
+        from {
+          transform: translateY(0);
+          opacity: 1;
+        }
+        to {
+          transform: translateY(-100%);
+          opacity: 0;
+        }
+      }
+    </style>
+    <style>
+      @view-transition {
+        navigation: auto;
+      }
+    </style>
+    <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  </head>
+  <body class="h-full w-full overflow-auto gradient-bg text-white">
+    <div id="app" class="h-full w-full">
+      <!-- SCREEN 1: APERSEPSI / PENDAHULUAN -->
+      <div id="screen-apersepsi" class="h-full w-full flex flex-col">
+        <!-- Header -->
+        <div class="p-4 flex justify-between items-center">
+          <div class="flex items-center gap-3">
+            <div
+              class="w-10 h-10 rounded-lg bg-blue-500 flex items-center justify-center"
+            >
+              <svg
+                class="w-6 h-6"
+                fill="none"
+                stroke="currentColor"
+                viewbox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                />
+              </svg>
+            </div>
+            <div>
+              <p class="text-xs text-gray-400">
+                Kelas 11 SMA • Koding dan Kecerdasan Artifisial
+              </p>
+              <p class="text-sm font-semibold">
+                Konsep Dasar <span class="italic-word">Machine Learning</span>
+              </p>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="text-xs text-gray-400">Interactive Flat Panel</p>
+            <p class="text-sm font-medium text-blue-400">Simulasi Virtual</p>
+          </div>
+        </div>
+        <!-- Main Content -->
+        <div class="flex-1 flex items-center justify-center px-8 py-4">
+          <div class="max-w-6xl w-full grid grid-cols-2 gap-8 items-center">
+            <!-- Before & After Comparison -->
+            <div class="relative">
+              <div
+                class="before-after-slider rounded-2xl overflow-hidden shadow-2xl"
+                style="aspect-ratio: 16/10"
+              >
+                <!-- Before Image (Manual Analysis) -->
+                <div
+                  id="before-image"
+                  class="absolute inset-0 bg-gradient-to-br from-gray-700 to-gray-900 p-6 flex flex-col justify-center"
+                >
+                  <div class="text-center">
+                    <div class="text-6xl mb-4">📊</div>
+                    <h3 class="text-xl font-bold mb-3">Analisis Data Manual</h3>
+                    <div class="flex justify-center gap-4 mb-4">
+                      <div class="glass-card p-3 rounded-lg">
+                        <div class="text-2xl">📝</div>
+                        <p class="text-xs mt-1">Catat Satu-satu</p>
+                      </div>
+                      <div class="glass-card p-3 rounded-lg">
+                        <div class="text-2xl">⏰</div>
+                        <p class="text-xs mt-1">Butuh Waktu Lama</p>
+                      </div>
+                      <div class="glass-card p-3 rounded-lg">
+                        <div class="text-2xl">❌</div>
+                        <p class="text-xs mt-1">Rentan Error</p>
+                      </div>
+                    </div>
+                    <p class="text-sm text-gray-300">
+                      Manusia menganalisis ribuan data secara manual...
+                    </p>
+                  </div>
+                </div>
+                <!-- After Image (Machine Learning) -->
+                <div
+                  id="after-image"
+                  class="absolute inset-0 bg-gradient-to-br from-blue-900 to-purple-900 p-6 flex flex-col justify-center"
+                  style="clip-path: inset(0 50% 0 0)"
+                >
+                  <div class="text-center">
+                    <div class="text-6xl mb-4">🤖</div>
+                    <h3 class="text-xl font-bold mb-3">
+                      <span class="italic-word">Machine Learning</span>
+                    </h3>
+                    <div class="flex justify-center gap-4 mb-4">
+                      <div class="glass-card p-3 rounded-lg border-blue-500">
+                        <div class="text-2xl">⚡</div>
+                        <p class="text-xs mt-1">Super Cepat</p>
+                      </div>
+                      <div class="glass-card p-3 rounded-lg border-blue-500">
+                        <div class="text-2xl">🎯</div>
+                        <p class="text-xs mt-1">Akurat</p>
+                      </div>
+                      <div class="glass-card p-3 rounded-lg border-blue-500">
+                        <div class="text-2xl">🔄</div>
+                        <p class="text-xs mt-1">Otomatis</p>
+                      </div>
+                    </div>
+                    <p class="text-sm text-blue-200">
+                      Komputer belajar dari data dan membuat prediksi!
+                    </p>
+                  </div>
+                </div>
+                <!-- Slider -->
+                <div
+                  id="slider-container"
+                  class="absolute inset-y-0 left-1/2 w-1 bg-white cursor-ew-resize slider-handle flex items-center justify-center z-10"
+                  style="transform: translateX(-50%)"
+                >
+                  <div
+                    class="w-10 h-10 rounded-full bg-white shadow-lg flex items-center justify-center"
+                  >
+                    <svg
+                      class="w-6 h-6 text-gray-800"
+                      fill="none"
+                      stroke="currentColor"
+                      viewbox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M8 9l4-4 4 4m0 6l-4 4-4-4"
+                      />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+              <p class="text-center text-sm text-gray-400 mt-3">
+                ↔️ Geser untuk melihat perbandingan
+              </p>
+            </div>
+            <!-- Text Content -->
+            <div class="space-y-6">
+              <div class="glass-card rounded-2xl p-6">
+                <h2 class="text-2xl font-bold mb-4 glow-text">
+                  Setiap hari, dunia menghasilkan
+                  <span class="text-blue-400">2,5 kuintiliun bit</span> data.
+                </h2>
+                <p class="text-gray-300 text-lg leading-relaxed">
+                  Namun, cara kita
+                  <span class="font-semibold text-white"
+                    >memproses dan memahami</span
+                  >
+                  data tersebut menentukan kemajuan teknologi di masa depan.
+                </p>
+              </div>
+              <div
+                class="glass-card rounded-2xl p-6 border-2 border-blue-500/30"
+              >
+                <div class="flex items-start gap-4">
+                  <div class="text-4xl float-animation">🤔</div>
+                  <div>
+                    <h3 class="text-xl font-semibold mb-2 text-blue-300">
+                      Jika kamu yang menentukan,
+                    </h3>
+                    <p class="text-lg text-white">
+                      bagaimana cara
+                      <span class="font-bold text-yellow-400"
+                        >mengajarkan komputer</span
+                      >
+                      untuk belajar dari data dan membuat prediksi seperti
+                      manusia?
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <button
+                id="btn-lanjutkan"
+                class="w-full py-4 px-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl font-semibold text-lg hover:from-blue-600 hover:to-purple-700 transition-all duration-300 pulse-glow flex items-center justify-center gap-3"
+              >
+                <span>Lanjutkan</span>
+                <svg
+                  class="w-6 h-6"
+                  fill="none"
+                  stroke="currentColor"
+                  viewbox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M13 7l5 5m0 0l-5 5m5-5H6"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- SCREEN 2: BUMPER JUDUL -->
+      <div
+        id="screen-bumper"
+        class="h-full w-full hidden flex-col items-center justify-center relative overflow-hidden"
+      >
+        <!-- Animated Background Particles -->
+        <div class="absolute inset-0 overflow-hidden">
+          <div
+            class="absolute top-1/4 left-1/4 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl"
+          ></div>
+          <div
+            class="absolute bottom-1/4 right-1/4 w-64 h-64 bg-purple-500/10 rounded-full blur-3xl"
+          ></div>
+          <div
+            class="absolute top-1/2 left-1/2 w-96 h-96 bg-pink-500/5 rounded-full blur-3xl transform -translate-x-1/2 -translate-y-1/2"
+          ></div>
+        </div>
+        <!-- Neural Network Animation -->
+        <div class="absolute inset-0 opacity-20">
+          <svg class="w-full h-full">
+            <defs>
+              <lineargradient
+                id="lineGradient"
+                x1="0%"
+                y1="0%"
+                x2="100%"
+                y2="0%"
+              >
+                <stop
+                  offset="0%"
+                  style="stop-color: #3b82f6; stop-opacity: 0"
+                />
+                <stop
+                  offset="50%"
+                  style="stop-color: #3b82f6; stop-opacity: 1"
+                />
+                <stop
+                  offset="100%"
+                  style="stop-color: #3b82f6; stop-opacity: 0"
+                />
+              </lineargradient>
+            </defs>
+            <!-- Connection lines will be drawn by JS -->
+          </svg>
+        </div>
+        <div class="relative z-10 text-center px-8 fade-in">
+          <div class="mb-6">
+            <span
+              class="px-4 py-2 bg-blue-500/20 rounded-full text-blue-300 text-sm font-medium"
+            >
+              Simulasi Virtual Interaktif
+            </span>
+          </div>
+          <h1 class="text-5xl md:text-7xl font-bold mb-6 glow-text">
+            Dari
+            <span
+              class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500"
+              >Data</span
+            >
+            ke
+            <span
+              class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-500"
+              >Prediksi</span
+            >
+          </h1>
+          <p class="text-xl text-gray-300 mb-8 max-w-2xl mx-auto">
+            Pelajari bagaimana
+            <span class="italic-word">Machine Learning</span> mengubah data
+            mentah menjadi prediksi cerdas melalui simulasi interaktif
+          </p>
+          <div class="flex flex-wrap justify-center gap-4 mb-10">
+            <div
+              class="glass-card px-6 py-3 rounded-xl flex items-center gap-3"
+            >
+              <span class="text-2xl">📊</span> <span>Kumpulkan Data</span>
+            </div>
+            <div class="text-3xl text-blue-400">→</div>
+            <div
+              class="glass-card px-6 py-3 rounded-xl flex items-center gap-3"
+            >
+              <span class="text-2xl">🧠</span> <span>Latih Model</span>
+            </div>
+            <div class="text-3xl text-purple-400">→</div>
+            <div
+              class="glass-card px-6 py-3 rounded-xl flex items-center gap-3"
+            >
+              <span class="text-2xl">🎯</span> <span>Prediksi</span>
+            </div>
+          </div>
+          <button
+            id="btn-mulai"
+            class="px-12 py-5 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 rounded-2xl font-bold text-xl hover:opacity-90 transition-all duration-300 pulse-glow transform hover:scale-105"
+          >
+            🚀 MULAI SIMULASI
+          </button>
+          <p class="mt-6 text-gray-400 text-sm">
+            Kelas 11 SMA • Mata Pelajaran: Koding dan Kecerdasan Artifisial
+          </p>
+        </div>
+      </div>
+      <!-- SCREEN 3: SIMULATOR UTAMA -->
+      <div id="screen-simulator" class="h-full w-full hidden flex-col">
+        <!-- Header Simulator -->
+        <div
+          class="p-3 bg-slate-900/80 border-b border-slate-700 flex justify-between items-center"
+        >
+          <div class="flex items-center gap-4">
+            <h1 class="text-lg font-bold text-blue-400">
+              🤖 Simulator <span class="italic-word">Machine Learning</span>
+            </h1>
+            <div class="h-6 w-px bg-slate-600"></div>
+            <div id="current-step-indicator" class="flex items-center gap-2">
+              <span class="text-sm text-gray-400">Tahap:</span>
+              <span id="step-label" class="text-sm font-semibold text-white"
+                >Pengumpulan Data</span
+              >
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <button
+              id="btn-petunjuk"
+              class="px-4 py-2 glass-card rounded-lg text-sm hover:bg-white/10 transition flex items-center gap-2"
+            >
+              <span>📖</span> <span>Petunjuk</span>
+            </button>
+            <button
+              id="btn-reset"
+              class="px-4 py-2 glass-card rounded-lg text-sm hover:bg-white/10 transition flex items-center gap-2"
+            >
+              <span>🔄</span> <span>Reset</span>
+            </button>
+          </div>
+        </div>
+        <!-- Progress Steps -->
+        <div class="px-6 py-3 bg-slate-800/50">
+          <div class="flex items-center justify-between max-w-4xl mx-auto">
+            <div class="step-indicator flex items-center gap-2" data-step="1">
+              <div
+                class="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center font-bold step-circle"
+              >
+                1
+              </div>
+              <span class="text-sm step-text text-blue-400"
+                >Kumpulkan Data</span
+              >
+            </div>
+            <div class="flex-1 h-1 bg-slate-700 mx-3 step-line" data-line="1-2">
+              <div
+                class="h-full bg-blue-500 transition-all duration-500"
+                style="width: 0%"
+              ></div>
+            </div>
+            <div class="step-indicator flex items-center gap-2" data-step="2">
+              <div
+                class="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center font-bold step-circle"
+              >
+                2
+              </div>
+              <span class="text-sm step-text text-gray-500">Pra-proses</span>
+            </div>
+            <div class="flex-1 h-1 bg-slate-700 mx-3 step-line" data-line="2-3">
+              <div
+                class="h-full bg-blue-500 transition-all duration-500"
+                style="width: 0%"
+              ></div>
+            </div>
+            <div class="step-indicator flex items-center gap-2" data-step="3">
+              <div
+                class="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center font-bold step-circle"
+              >
+                3
+              </div>
+              <span class="text-sm step-text text-gray-500">Latih Model</span>
+            </div>
+            <div class="flex-1 h-1 bg-slate-700 mx-3 step-line" data-line="3-4">
+              <div
+                class="h-full bg-blue-500 transition-all duration-500"
+                style="width: 0%"
+              ></div>
+            </div>
+            <div class="step-indicator flex items-center gap-2" data-step="4">
+              <div
+                class="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center font-bold step-circle"
+              >
+                4
+              </div>
+              <span class="text-sm step-text text-gray-500">Prediksi</span>
+            </div>
+          </div>
+        </div>
+        <!-- Main Simulator Content -->
+        <div class="flex-1 flex overflow-hidden">
+          <!-- Left Panel - Instructions & Controls -->
+          <div
+            id="left-panel"
+            class="w-80 bg-slate-900/50 border-r border-slate-700 p-4 flex flex-col overflow-y-auto"
+          >
+            <div id="instruction-panel" class="glass-card rounded-xl p-4 mb-4">
+              <h3
+                class="font-semibold text-blue-400 mb-2 flex items-center gap-2"
+              >
+                <span>📋</span> <span>Instruksi</span>
+              </h3>
+              <div id="instruction-text" class="text-sm text-gray-300">
+                <p class="mb-2">
+                  Seret dan lepaskan data ke dalam keranjang pengumpulan untuk
+                  memulai proses <span class="italic">machine learning</span>.
+                </p>
+                <ul
+                  class="list-disc list-inside text-xs space-y-1 text-gray-400"
+                >
+                  <li>
+                    Pilih jenis <span class="italic">dataset</span> yang ingin
+                    digunakan
+                  </li>
+                  <li>
+                    Seret (<span class="italic">drag</span>) item dari daftar
+                    sumber data
+                  </li>
+                  <li>
+                    Lepaskan (<span class="italic">drop</span>) ke keranjang
+                    pengumpulan
+                  </li>
+                  <li>Kumpulkan minimal 8 data untuk melanjutkan</li>
+                </ul>
+              </div>
+            </div>
+            <!-- Data Source Panel - Only visible on Step 1 -->
+            <div
+              id="data-source-panel"
+              class="glass-card rounded-xl p-4 flex-1"
+            >
+              <h3 class="font-semibold text-white mb-3 flex items-center gap-2">
+                <span>📦</span> <span>Sumber Data</span>
+              </h3>
+              <p class="text-xs text-gray-400 mb-3">
+                Seret data ke keranjang →
+              </p>
+              <!-- Dataset Selector -->
+              <div class="mb-3">
+                <label class="text-xs text-gray-400 mb-1 block"
+                  >Pilih Jenis <span class="italic">Dataset</span>:</label
+                >
+                <select
+                  id="dataset-selector"
+                  class="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
+                >
+                  <option value="buah">🍎 Klasifikasi Buah</option>
+                  <option value="cuaca">🌤️ Prediksi Cuaca</option>
+                  <option value="hewan">🐾 Klasifikasi Hewan</option>
+                  <option value="kendaraan">🚗 Klasifikasi Kendaraan</option>
+                </select>
+              </div>
+              <div id="data-items" class="space-y-2 max-h-64 overflow-y-auto">
+                <!-- Data items will be generated by JS -->
+              </div>
+            </div>
+          </div>
+          <!-- Center Panel - Main Interactive Area -->
+          <div class="flex-1 p-4 overflow-auto">
+            <!-- STEP 1: Data Collection -->
+            <div id="step-1-content" class="h-full">
+              <div class="h-full flex gap-6">
+                <!-- Drop Zone -->
+                <div class="flex-1 flex flex-col">
+                  <h3
+                    class="text-lg font-semibold mb-3 flex items-center gap-2"
+                  >
+                    <span>🗂️</span>
+                    <span
+                      ><span class="italic-word">Dataset</span> (Keranjang
+                      Pengumpulan)</span
+                    >
+                  </h3>
+                  <div
+                    id="drop-zone-collect"
+                    class="flex-1 glass-card rounded-xl border-2 border-dashed border-slate-600 p-4 drop-zone transition-all min-h-64"
+                  >
+                    <div
+                      id="collected-data-display"
+                      class="flex flex-wrap gap-2 content-start"
+                    >
+                      <p
+                        id="empty-hint"
+                        class="text-gray-500 text-sm w-full text-center py-8"
+                      >
+                        Lepaskan data buah di sini...
+                      </p>
+                    </div>
+                  </div>
+                  <div class="mt-3 flex justify-between items-center">
+                    <span class="text-sm text-gray-400"
+                      >Data terkumpul:
+                      <span
+                        id="collected-count"
+                        class="text-blue-400 font-semibold"
+                        >0</span
+                      >
+                      / 8</span
+                    >
+                    <button
+                      id="btn-next-step-1"
+                      class="px-6 py-2 bg-blue-500 rounded-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed hover:bg-blue-600 transition"
+                      disabled
+                    >
+                      Lanjut ke Pra-proses →
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- STEP 2: Preprocessing -->
+            <div id="step-2-content" class="h-full hidden">
+              <div class="h-full flex flex-col">
+                <h3 class="text-lg font-semibold mb-3 flex items-center gap-2">
+                  <span>⚙️</span>
+                  <span
+                    >Pra-proses Data (<span class="italic-word"
+                      >Preprocessing</span
+                    >)</span
+                  >
+                </h3>
+                <p class="text-sm text-gray-400 mb-4">
+                  Ubah data mentah menjadi format yang dipahami komputer. Ketuk
+                  fitur untuk mengonversi.
+                </p>
+                <div class="flex-1 grid grid-cols-2 gap-6">
+                  <!-- Raw Data -->
+                  <div class="glass-card rounded-xl p-4">
+                    <h4 class="font-medium text-yellow-400 mb-3">
+                      📝 Data Mentah
+                    </h4>
+                    <div
+                      id="raw-data-list"
+                      class="space-y-2 max-h-64 overflow-y-auto"
+                    >
+                      <!-- Will be populated -->
+                    </div>
+                  </div>
+                  <!-- Processed Data -->
+                  <div class="glass-card rounded-xl p-4">
+                    <h4 class="font-medium text-green-400 mb-3">
+                      ✨ Data Terproses
+                    </h4>
+                    <div
+                      id="processed-data-list"
+                      class="space-y-2 max-h-64 overflow-y-auto"
+                    >
+                      <p class="text-gray-500 text-sm text-center py-4">
+                        Ketuk item di kiri untuk memproses
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <!-- Feature Encoding Panel -->
+                <div class="mt-4 glass-card rounded-xl p-4">
+                  <h4 class="font-medium mb-3">
+                    🔢 <span class="italic">Feature Encoding</span> (Pengkodean
+                    Fitur)
+                  </h4>
+                  <div
+                    id="feature-encoding-grid"
+                    class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm"
+                  >
+                    <!-- Will be populated dynamically -->
+                  </div>
+                </div>
+                <div class="mt-3 flex justify-between items-center">
+                  <span class="text-sm text-gray-400"
+                    >Data terproses:
+                    <span
+                      id="processed-count"
+                      class="text-green-400 font-semibold"
+                      >0</span
+                    >
+                    / <span id="total-to-process">8</span></span
+                  >
+                  <button
+                    id="btn-next-step-2"
+                    class="px-6 py-2 bg-blue-500 rounded-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed hover:bg-blue-600 transition"
+                    disabled
+                  >
+                    Lanjut ke Pelatihan →
+                  </button>
+                </div>
+              </div>
+            </div>
+            <!-- STEP 3: Training -->
+            <div id="step-3-content" class="h-full hidden">
+              <div class="h-full flex flex-col">
+                <h3 class="text-lg font-semibold mb-3 flex items-center gap-2">
+                  <span>🧠</span>
+                  <span
+                    >Pelatihan Model (<span class="italic-word">Training</span
+                    >)</span
+                  >
+                </h3>
+                <p class="text-sm text-gray-400 mb-4">
+                  Latih model untuk mengenali pola dari data. Atur parameter dan
+                  mulai pelatihan!
+                </p>
+                <div class="flex-1 grid grid-cols-2 gap-6">
+                  <!-- Training Controls -->
+                  <div class="glass-card rounded-xl p-4">
+                    <h4 class="font-medium text-purple-400 mb-4">
+                      ⚡ Parameter Pelatihan
+                    </h4>
+                    <div class="space-y-4">
+                      <div>
+                        <label class="text-sm text-gray-400 mb-2 block"
+                          >Jumlah
+                          <span class="italic-word">Epoch</span> (Iterasi):
+                          <span
+                            id="epoch-value"
+                            class="text-white font-semibold"
+                            >10</span
+                          ></label
+                        >
+                        <input
+                          type="range"
+                          id="epoch-slider"
+                          min="5"
+                          max="50"
+                          value="10"
+                          class="w-full"
+                        />
+                        <p class="text-xs text-gray-500 mt-1">
+                          <span class="italic-word">Epoch</span> = berapa kali
+                          model melihat seluruh data
+                        </p>
+                      </div>
+                      <div>
+                        <label class="text-sm text-gray-400 mb-2 block"
+                          ><span class="italic-word">Learning Rate</span>:
+                          <span id="lr-value" class="text-white font-semibold"
+                            >0.01</span
+                          ></label
+                        >
+                        <input
+                          type="range"
+                          id="lr-slider"
+                          min="1"
+                          max="10"
+                          value="1"
+                          class="w-full"
+                        />
+                        <p class="text-xs text-gray-500 mt-1">
+                          Seberapa cepat model belajar
+                        </p>
+                      </div>
+                      <button
+                        id="btn-start-training"
+                        class="w-full py-3 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg font-semibold hover:opacity-90 transition"
+                      >
+                        🚀 Mulai Pelatihan
+                      </button>
+                    </div>
+                  </div>
+                  <!-- Training Visualization -->
+                  <div class="glass-card rounded-xl p-4">
+                    <h4 class="font-medium text-blue-400 mb-4">
+                      📈 Visualisasi Pelatihan
+                    </h4>
+                    <div
+                      id="training-visual"
+                      class="relative h-48 bg-slate-800 rounded-lg overflow-hidden"
+                    >
+                      <!-- Neural Network Visualization -->
+                      <svg id="neural-net-svg" class="w-full h-full">
+                        <!-- Will be drawn by JS -->
+                      </svg>
+                    </div>
+                    <div class="mt-4 space-y-2">
+                      <div class="flex justify-between text-sm">
+                        <span class="text-gray-400"
+                          ><span class="italic-word">Epoch</span> saat
+                          ini:</span
+                        >
+                        <span id="current-epoch" class="font-semibold">0</span>
+                      </div>
+                      <div class="flex justify-between text-sm">
+                        <span class="text-gray-400">Akurasi:</span>
+                        <span
+                          id="current-accuracy"
+                          class="font-semibold text-green-400"
+                          >0%</span
+                        >
+                      </div>
+                      <div class="flex justify-between text-sm">
+                        <span class="text-gray-400"
+                          ><span class="italic-word">Loss</span> (Error):</span
+                        >
+                        <span
+                          id="current-loss"
+                          class="font-semibold text-red-400"
+                          >100%</span
+                        >
+                      </div>
+                      <div
+                        class="h-2 bg-slate-700 rounded-full overflow-hidden"
+                      >
+                        <div
+                          id="training-progress"
+                          class="h-full progress-bar transition-all duration-300"
+                          style="width: 0%"
+                        ></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-3 flex justify-end">
+                  <button
+                    id="btn-next-step-3"
+                    class="px-6 py-2 bg-blue-500 rounded-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed hover:bg-blue-600 transition"
+                    disabled
+                  >
+                    Lanjut ke Prediksi →
+                  </button>
+                </div>
+              </div>
+            </div>
+            <!-- STEP 4: Prediction -->
+            <div id="step-4-content" class="h-full hidden">
+              <div class="h-full flex flex-col">
+                <h3 class="text-lg font-semibold mb-3 flex items-center gap-2">
+                  <span>🎯</span>
+                  <span>Prediksi (<span class="italic">Inference</span>)</span>
+                </h3>
+                <p class="text-sm text-gray-400 mb-4">
+                  Model sudah dilatih! Sekarang masukkan data baru untuk
+                  mendapatkan prediksi.
+                </p>
+                <div class="flex-1 grid grid-cols-2 gap-6">
+                  <!-- Input Panel -->
+                  <div class="glass-card rounded-xl p-4 overflow-y-auto">
+                    <h4 class="font-medium text-cyan-400 mb-4">
+                      📥 <span class="italic">Input</span> Data Baru
+                    </h4>
+                    <div id="prediction-inputs" class="space-y-4">
+                      <!-- Will be populated dynamically -->
+                    </div>
+                    <button
+                      id="btn-predict"
+                      class="w-full py-3 mt-4 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-lg font-semibold hover:opacity-90 transition disabled:opacity-50"
+                      disabled
+                    >
+                      🔮 Prediksi
+                    </button>
+                  </div>
+                  <!-- Result Panel -->
+                  <div class="glass-card rounded-xl p-4">
+                    <h4 class="font-medium text-green-400 mb-4">
+                      📤 Hasil Prediksi
+                    </h4>
+                    <div
+                      id="prediction-result"
+                      class="h-full flex flex-col items-center justify-center"
+                    >
+                      <p class="text-gray-500 text-center">
+                        Pilih fitur dan klik prediksi
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <!-- Kandidat Alternatif -->
+                <div
+                  id="alternative-candidates-panel"
+                  class="mt-4 glass-card rounded-xl p-4 hidden"
+                >
+                  <h4 class="font-medium text-yellow-400 mb-3">
+                    🏆 Kandidat Alternatif
+                  </h4>
+
+                  <div
+                    id="alternative-candidates-list"
+                    class="grid md:grid-cols-2 gap-3"
+                  ></div>
+                </div>
+                <div class="mt-3 flex justify-center gap-3">
+                  <button
+                    id="btn-finish"
+                    class="px-6 py-3 bg-gradient-to-r from-green-500 to-teal-500 rounded-lg font-semibold"
+                  >
+                    ✅ Selesai - Kembali ke Awal
+                  </button>
+
+                  <button
+                    id="btn-assessment"
+                    class="px-6 py-3 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-lg font-semibold"
+                  >
+                    📝 Asesmen
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Panel - Info & Stats -->
+          <div
+            class="w-72 bg-slate-900/50 border-l border-slate-700 p-4 flex flex-col overflow-y-auto"
+          >
+            <div class="glass-card rounded-xl p-4 mb-4">
+              <h3
+                class="font-semibold text-green-400 mb-2 flex items-center gap-2"
+              >
+                <span>💡</span> <span>Tahukah Kamu?</span>
+              </h3>
+              <p id="fun-fact" class="text-sm text-gray-300">
+                <span class="italic-word">Machine learning</span> adalah cabang
+                dari
+                <span class="italic-word">artificial intelligence</span> yang
+                memungkinkan komputer belajar dari data tanpa diprogram secara
+                eksplisit!
+              </p>
+            </div>
+            <div class="glass-card rounded-xl p-4 flex-1">
+              <h3
+                class="font-semibold text-purple-400 mb-3 flex items-center gap-2"
+              >
+                <span>📊</span> <span>Statistik</span>
+              </h3>
+              <div class="space-y-3 text-sm">
+                <div class="flex justify-between">
+                  <span class="text-gray-400">Total Data:</span>
+                  <span id="stat-total-data" class="font-semibold">0</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-gray-400">Data Diproses:</span>
+                  <span id="stat-processed" class="font-semibold">0</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-gray-400">Model Terlatih:</span>
+                  <span id="stat-trained" class="font-semibold text-gray-500"
+                    >Belum</span
+                  >
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-gray-400">Akurasi Model:</span>
+                  <span id="stat-accuracy" class="font-semibold">-</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Assessment Screen -->
+      <div
+        id="screen-assessment"
+        class="hidden min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white p-6"
+      >
+        <div class="max-w-6xl mx-auto">
+          <!-- INTRO ASESMEN -->
+          <div id="assessment-intro">
+            <div class="glass-card rounded-2xl p-6 mb-6">
+              <h2 class="text-3xl font-bold text-blue-400 mb-3">
+                📝 Asesmen <span class="italic-word">Machine Learning</span>
+              </h2>
+
+              <p class="text-gray-300">
+                Kerjakan asesmen berdasarkan hasil eksplorasi dan simulasi yang
+                telah dilakukan.
+              </p>
+            </div>
+
+            <div class="glass-card rounded-xl p-5 mb-6">
+              <h3 class="text-xl font-semibold text-yellow-400 mb-3">
+                📖 Petunjuk
+              </h3>
+
+              <ul class="space-y-2 text-gray-300">
+                <li>
+                  • Murid yang menjawab dengan benar dapat menunjuk teman untuk
+                  mengerjakan soal berikutnya.
+                </li>
+
+                <li>
+                  • Murid yang menjawab kurang tepat harus kembali ke tempat
+                  duduk.
+                </li>
+
+                <li>
+                  • Guru memilih murid berikutnya secara acak untuk mengerjakan
+                  soal yang belum terjawab dengan benar oleh murid sebelumnya.
+                </li>
+              </ul>
+            </div>
+          </div>
+          <!-- END INTRO ASESMEN -->
+
+          <div id="assessment-content">
+            <div class="glass-card rounded-xl p-6 text-center">
+              <div class="text-6xl mb-4">📝</div>
+
+              <h3 class="text-2xl font-bold mb-2">Asesmen Siap Digunakan</h3>
+
+              <p class="text-gray-400">
+                Soal akan kita tambahkan pada langkah berikutnya.
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-6 flex justify-center gap-3">
+            <button
+              id="btn-back-simulator"
+              class="px-6 py-3 bg-gradient-to-r from-slate-600 to-slate-700 rounded-lg font-semibold"
+            >
+              ↩️ Kembali ke Simulator
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Conclusion Screen -->
+      <div
+        id="screen-conclusion"
+        class="hidden min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white p-6"
+      >
+        <div class="max-w-4xl mx-auto">
+          <div class="glass-card rounded-2xl p-8 text-center">
+            <div class="text-7xl mb-6">🎉</div>
+
+            <h2 class="text-3xl font-bold text-green-400 mb-6">Kesimpulan</h2>
+
+            <div class="space-y-4 text-lg text-gray-300">
+              <p>Selamat, kamu telah menyelesaikan kegiatan ini dengan baik!</p>
+
+              <p>
+                Sekarang, kamu telah memahami proses
+                <span class="italic-word">machine learning</span>
+                mengolah data, mempelajari pola, dan menghasilkan prediksi.
+              </p>
+
+              <p>
+                Perlu kamu ingat, kualitas data, proses pra-proses, dan
+                pelatihan model sangat memengaruhi hasil prediksi yang
+                dihasilkan.
+              </p>
+            </div>
+
+            <div class="mt-10">
+              <button
+                id="btn-restart-simulation"
+                class="px-8 py-4 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-xl font-semibold text-lg"
+              >
+                🔄 Ulangi Simulasi
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL: Petunjuk Penggunaan -->
+      <div
+        id="modal-petunjuk"
+        class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4"
+      >
+        <div
+          class="bg-slate-800 rounded-2xl max-w-2xl w-full max-h-[90%] overflow-y-auto"
+        >
+          <div class="p-6">
+            <div class="flex justify-between items-center mb-4">
+              <h2 class="text-2xl font-bold text-blue-400">
+                📖Petunjuk Penggunaan
+              </h2>
+              <button
+                id="close-petunjuk"
+                class="p-2 hover:bg-slate-700 rounded-lg transition"
+              >
+                <svg
+                  class="w-6 h-6"
+                  fill="none"
+                  stroke="currentColor"
+                  viewbox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
+            </div>
+            <div class="space-y-4 text-gray-300">
+              <div class="bg-slate-700/50 rounded-xl p-4">
+                <h3 class="font-semibold text-white mb-2">
+                  📊 Tahap 1: Pengumpulan Data
+                </h3>
+                <ul class="list-disc list-inside space-y-1 text-sm">
+                  <li>
+                    <strong
+                      >Seret (<span class="italic-word">drag</span>)</strong
+                    >
+                    item data buah dari panel kiri
+                  </li>
+                  <li>
+                    <strong
+                      >Lepaskan (<span class="italic-word">drop</span>)</strong
+                    >
+                    ke dalam keranjang pengumpulan
+                  </li>
+                  <li>Kumpulkan minimal 8 data untuk melanjutkan</li>
+                </ul>
+              </div>
+              <div class="bg-slate-700/50 rounded-xl p-4">
+                <h3 class="font-semibold text-white mb-2">
+                  ⚙️ Tahap 2: Pra-proses Data
+                </h3>
+                <ul class="list-disc list-inside space-y-1 text-sm">
+                  <li>
+                    <strong>Ketuk/klik</strong> setiap item data mentah untuk
+                    mengonversinya
+                  </li>
+                  <li>Data akan diubah menjadi format numerik</li>
+                  <li>Proses semua data untuk melanjutkan</li>
+                </ul>
+              </div>
+              <div class="bg-slate-700/50 rounded-xl p-4">
+                <h3 class="font-semibold text-white mb-2">
+                  🧠 Tahap 3: Pelatihan Model
+                </h3>
+                <ul class="list-disc list-inside space-y-1 text-sm">
+                  <li>
+                    <strong>Atur parameter</strong>
+                    <span class="italic-word">epoch</span> dan
+                    <span class="italic-word">learning rate</span>
+                  </li>
+                  <li><strong>Klik tombol</strong> "Mulai Pelatihan"</li>
+                  <li>
+                    Perhatikan visualisasi jaringan saraf dan metrik pelatihan
+                  </li>
+                </ul>
+              </div>
+              <div class="bg-slate-700/50 rounded-xl p-4">
+                <h3 class="font-semibold text-white mb-2">
+                  🎯 Tahap 4: Prediksi
+                </h3>
+                <ul class="list-disc list-inside space-y-1 text-sm">
+                  <li>
+                    <strong>Pilih fitur</strong> buah (warna, ukuran, bentuk)
+                  </li>
+                  <li><strong>Klik "Prediksi"</strong> untuk melihat hasil</li>
+                  <li>
+                    Model akan memprediksi jenis buah berdasarkan fitur yang
+                    dipilih
+                  </li>
+                </ul>
+              </div>
+              <div
+                class="bg-blue-500/20 border border-blue-500/30 rounded-xl p-4"
+              >
+                <h3 class="font-semibold text-blue-400 mb-2">💡 Tips</h3>
+                <ul class="list-disc list-inside space-y-1 text-sm">
+                  <li>
+                    Gunakan tombol <strong>Reset</strong> untuk memulai ulang
+                    simulasi
+                  </li>
+                  <li>
+                    Perhatikan statistik di panel kanan untuk memantau progres
+                  </li>
+                  <li>Baca "Tahukah Kamu?" untuk informasi tambahan</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Virtual Keyboard -->
+      <div
+        id="virtual-keyboard"
+        class="fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-700 p-4 z-40 hidden"
+      >
+        <div class="max-w-3xl mx-auto">
+          <div class="grid grid-cols-10 gap-2 mb-2">
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono text-lg hover:bg-slate-600"
+            >
+              1
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono text-lg hover:bg-slate-600"
+            >
+              2
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono text-lg hover:bg-slate-600"
+            >
+              3
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono text-lg hover:bg-slate-600"
+            >
+              4
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono text-lg hover:bg-slate-600"
+            >
+              5
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono text-lg hover:bg-slate-600"
+            >
+              6
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono text-lg hover:bg-slate-600"
+            >
+              7
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono text-lg hover:bg-slate-600"
+            >
+              8
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono text-lg hover:bg-slate-600"
+            >
+              9
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono text-lg hover:bg-slate-600"
+            >
+              0
+            </button>
+          </div>
+          <div class="grid grid-cols-10 gap-2 mb-2">
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono hover:bg-slate-600"
+            >
+              Q
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono hover:bg-slate-600"
+            >
+              W
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono hover:bg-slate-600"
+            >
+              E
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono hover:bg-slate-600"
+            >
+              R
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono hover:bg-slate-600"
+            >
+              T
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono hover:bg-slate-600"
+            >
+              Y
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono hover:bg-slate-600"
+            >
+              U
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono hover:bg-slate-600"
+            >
+              I
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono hover:bg-slate-600"
+            >
+              O
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono hover:bg-slate-600"
+            >
+              P
+            </button>
+          </div>
+          <div class="grid grid-cols-10 gap-2 mb-2">
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono hover:bg-slate-600 col-start-1"
+            >
+              A
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono hover:bg-slate-600"
+            >
+              S
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono hover:bg-slate-600"
+            >
+              D
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono hover:bg-slate-600"
+            >
+              F
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono hover:bg-slate-600"
+            >
+              G
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono hover:bg-slate-600"
+            >
+              H
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono hover:bg-slate-600"
+            >
+              J
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono hover:bg-slate-600"
+            >
+              K
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono hover:bg-slate-600"
+            >
+              L
+            </button>
+            <button
+              class="keyboard-key py-3 bg-red-600 rounded-lg font-mono hover:bg-red-500 text-sm"
+            >
+              ⌫
+            </button>
+          </div>
+          <div class="grid grid-cols-10 gap-2">
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono hover:bg-slate-600"
+            >
+              Z
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono hover:bg-slate-600"
+            >
+              X
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono hover:bg-slate-600"
+            >
+              C
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono hover:bg-slate-600"
+            >
+              V
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono hover:bg-slate-600 col-span-2"
+            >
+              SPACE
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono hover:bg-slate-600"
+            >
+              B
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono hover:bg-slate-600"
+            >
+              N
+            </button>
+            <button
+              class="keyboard-key py-3 bg-slate-700 rounded-lg font-mono hover:bg-slate-600"
+            >
+              M
+            </button>
+            <button
+              class="keyboard-key py-3 bg-green-600 rounded-lg hover:bg-green-500 text-sm"
+              id="keyboard-done"
+            >
+              Done
+            </button>
+          </div>
+        </div>
+      </div>
+      <!-- Toast Container -->
+      <div
+        id="toast-container"
+        class="fixed top-4 right-4 z-50 space-y-2"
+      ></div>
+    </div>
+    <script>
+      // =====================
+      // STATE MANAGEMENT
+      // =====================
+      const state = {
+        currentScreen: "apersepsi",
+        currentStep: 1,
+        collectedData: [],
+        processedData: [],
+        modelTrained: false,
+        modelAccuracy: 0,
+        selectedFeatures: {},
+        trainingInProgress: false,
+
+        assessmentStarted: false,
+        currentQuestionIndex: 0,
+
+        selectedLeftItem: null,
+
+        matchingPairs: {},
+        matchingAnswers: {},
+      };
+
+      // =====================
+      // DATA SAMPLES
+      // =====================
+      // Dataset definitions for multiple prediction types
+      const allDatasets = {
+        buah: {
+          name: "Klasifikasi Buah",
+          features: ["Warna", "Ukuran", "Bentuk"],
+          featureOptions: {
+            Warna: ["Merah", "Kuning", "Hijau", "Oranye"],
+            Ukuran: ["Kecil", "Sedang", "Besar"],
+            Bentuk: ["Bulat", "Lonjong"],
+          },
+          data: [
+            {
+              id: 1,
+              name: "Apel",
+              emoji: "🍎",
+              Warna: "Merah",
+              Ukuran: "Sedang",
+              Bentuk: "Bulat",
+            },
+            {
+              id: 2,
+              name: "Pisang",
+              emoji: "🍌",
+              Warna: "Kuning",
+              Ukuran: "Sedang",
+              Bentuk: "Lonjong",
+            },
+            {
+              id: 3,
+              name: "Jeruk",
+              emoji: "🍊",
+              Warna: "Oranye",
+              Ukuran: "Sedang",
+              Bentuk: "Bulat",
+            },
+            {
+              id: 4,
+              name: "Anggur",
+              emoji: "🍇",
+              Warna: "Hijau",
+              Ukuran: "Kecil",
+              Bentuk: "Bulat",
+            },
+            {
+              id: 5,
+              name: "Semangka",
+              emoji: "🍉",
+              Warna: "Hijau",
+              Ukuran: "Besar",
+              Bentuk: "Lonjong",
+            },
+            {
+              id: 6,
+              name: "Mangga",
+              emoji: "🥭",
+              Warna: "Kuning",
+              Ukuran: "Sedang",
+              Bentuk: "Lonjong",
+            },
+            {
+              id: 7,
+              name: "Stroberi",
+              emoji: "🍓",
+              Warna: "Merah",
+              Ukuran: "Kecil",
+              Bentuk: "Bulat",
+            },
+            {
+              id: 8,
+              name: "Lemon",
+              emoji: "🍋",
+              Warna: "Kuning",
+              Ukuran: "Kecil",
+              Bentuk: "Lonjong",
+            },
+            {
+              id: 9,
+              name: "Ceri",
+              emoji: "🍒",
+              Warna: "Merah",
+              Ukuran: "Kecil",
+              Bentuk: "Bulat",
+            },
+            {
+              id: 10,
+              name: "Alpukat",
+              emoji: "🥑",
+              Warna: "Hijau",
+              Ukuran: "Sedang",
+              Bentuk: "Lonjong",
+            },
+            {
+              id: 11,
+              name: "Pepaya",
+              emoji: "🍈",
+              Warna: "Oranye",
+              Ukuran: "Besar",
+              Bentuk: "Lonjong",
+            },
+            {
+              id: 12,
+              name: "Kiwi",
+              emoji: "🥝",
+              Warna: "Hijau",
+              Ukuran: "Kecil",
+              Bentuk: "Bulat",
+            },
+          ],
+        },
+        cuaca: {
+          name: "Prediksi Cuaca",
+          features: ["Suhu", "Kelembapan", "AnginKencang", "Mendung"],
+          featureOptions: {
+            Suhu: ["Dingin", "Sejuk", "Hangat", "Panas"],
+            Kelembapan: ["Rendah", "Sedang", "Tinggi"],
+            AnginKencang: ["Ya", "Tidak"],
+            Mendung: ["Ya", "Tidak"],
+          },
+          data: [
+            {
+              id: 1,
+              name: "Hujan Lebat",
+              emoji: "🌧️",
+              Suhu: "Dingin",
+              Kelembapan: "Tinggi",
+              AnginKencang: "Ya",
+              Mendung: "Ya",
+            },
+            {
+              id: 2,
+              name: "Cerah",
+              emoji: "☀️",
+              Suhu: "Panas",
+              Kelembapan: "Rendah",
+              AnginKencang: "Tidak",
+              Mendung: "Tidak",
+            },
+            {
+              id: 3,
+              name: "Berawan",
+              emoji: "☁️",
+              Suhu: "Sejuk",
+              Kelembapan: "Sedang",
+              AnginKencang: "Tidak",
+              Mendung: "Ya",
+            },
+            {
+              id: 4,
+              name: "Gerimis",
+              emoji: "🌦️",
+              Suhu: "Sejuk",
+              Kelembapan: "Tinggi",
+              AnginKencang: "Tidak",
+              Mendung: "Ya",
+            },
+            {
+              id: 5,
+              name: "Badai",
+              emoji: "⛈️",
+              Suhu: "Dingin",
+              Kelembapan: "Tinggi",
+              AnginKencang: "Ya",
+              Mendung: "Ya",
+            },
+            {
+              id: 6,
+              name: "Cerah Berawan",
+              emoji: "⛅",
+              Suhu: "Hangat",
+              Kelembapan: "Sedang",
+              AnginKencang: "Tidak",
+              Mendung: "Tidak",
+            },
+            {
+              id: 7,
+              name: "Panas Terik",
+              emoji: "🔆",
+              Suhu: "Panas",
+              Kelembapan: "Rendah",
+              AnginKencang: "Tidak",
+              Mendung: "Tidak",
+            },
+            {
+              id: 8,
+              name: "Berangin",
+              emoji: "💨",
+              Suhu: "Sejuk",
+              Kelembapan: "Sedang",
+              AnginKencang: "Ya",
+              Mendung: "Tidak",
+            },
+            {
+              id: 9,
+              name: "Kabut",
+              emoji: "🌫️",
+              Suhu: "Dingin",
+              Kelembapan: "Tinggi",
+              AnginKencang: "Tidak",
+              Mendung: "Ya",
+            },
+            {
+              id: 10,
+              name: "Salju",
+              emoji: "❄️",
+              Suhu: "Dingin",
+              Kelembapan: "Tinggi",
+              AnginKencang: "Ya",
+              Mendung: "Ya",
+            },
+            {
+              id: 11,
+              name: "Hangat Cerah",
+              emoji: "🌤️",
+              Suhu: "Hangat",
+              Kelembapan: "Rendah",
+              AnginKencang: "Tidak",
+              Mendung: "Tidak",
+            },
+            {
+              id: 12,
+              name: "Hujan Ringan",
+              emoji: "🌧️",
+              Suhu: "Sejuk",
+              Kelembapan: "Tinggi",
+              AnginKencang: "Tidak",
+              Mendung: "Ya",
+            },
+          ],
+        },
+        hewan: {
+          name: "Klasifikasi Hewan",
+          features: ["Habitat", "JumlahKaki", "BisaTerbang", "Makanan"],
+          featureOptions: {
+            Habitat: ["Darat", "Air", "Udara"],
+            JumlahKaki: ["0", "2", "4", "Banyak"],
+            BisaTerbang: ["Ya", "Tidak"],
+            Makanan: ["Herbivora", "Karnivora", "Omnivora"],
+          },
+          data: [
+            {
+              id: 1,
+              name: "Kucing",
+              emoji: "🐱",
+              Habitat: "Darat",
+              JumlahKaki: "4",
+              BisaTerbang: "Tidak",
+              Makanan: "Karnivora",
+            },
+            {
+              id: 2,
+              name: "Burung",
+              emoji: "🐦",
+              Habitat: "Udara",
+              JumlahKaki: "2",
+              BisaTerbang: "Ya",
+              Makanan: "Omnivora",
+            },
+            {
+              id: 3,
+              name: "Ikan",
+              emoji: "🐟",
+              Habitat: "Air",
+              JumlahKaki: "0",
+              BisaTerbang: "Tidak",
+              Makanan: "Omnivora",
+            },
+            {
+              id: 4,
+              name: "Kelinci",
+              emoji: "🐰",
+              Habitat: "Darat",
+              JumlahKaki: "4",
+              BisaTerbang: "Tidak",
+              Makanan: "Herbivora",
+            },
+            {
+              id: 5,
+              name: "Elang",
+              emoji: "🦅",
+              Habitat: "Udara",
+              JumlahKaki: "2",
+              BisaTerbang: "Ya",
+              Makanan: "Karnivora",
+            },
+            {
+              id: 6,
+              name: "Lumba-lumba",
+              emoji: "🐬",
+              Habitat: "Air",
+              JumlahKaki: "0",
+              BisaTerbang: "Tidak",
+              Makanan: "Karnivora",
+            },
+            {
+              id: 7,
+              name: "Sapi",
+              emoji: "🐄",
+              Habitat: "Darat",
+              JumlahKaki: "4",
+              BisaTerbang: "Tidak",
+              Makanan: "Herbivora",
+            },
+            {
+              id: 8,
+              name: "Penguin",
+              emoji: "🐧",
+              Habitat: "Air",
+              JumlahKaki: "2",
+              BisaTerbang: "Tidak",
+              Makanan: "Karnivora",
+            },
+            {
+              id: 9,
+              name: "Lebah",
+              emoji: "🐝",
+              Habitat: "Udara",
+              JumlahKaki: "Banyak",
+              BisaTerbang: "Ya",
+              Makanan: "Herbivora",
+            },
+            {
+              id: 10,
+              name: "Anjing",
+              emoji: "🐕",
+              Habitat: "Darat",
+              JumlahKaki: "4",
+              BisaTerbang: "Tidak",
+              Makanan: "Omnivora",
+            },
+            {
+              id: 11,
+              name: "Hiu",
+              emoji: "🦈",
+              Habitat: "Air",
+              JumlahKaki: "0",
+              BisaTerbang: "Tidak",
+              Makanan: "Karnivora",
+            },
+            {
+              id: 12,
+              name: "Kupu-kupu",
+              emoji: "🦋",
+              Habitat: "Udara",
+              JumlahKaki: "Banyak",
+              BisaTerbang: "Ya",
+              Makanan: "Herbivora",
+            },
+          ],
+        },
+        kendaraan: {
+          name: "Klasifikasi Kendaraan",
+          features: ["JenisMedia", "JumlahRoda", "Kapasitas", "BahanBakar"],
+          featureOptions: {
+            JenisMedia: ["Darat", "Air", "Udara"],
+            JumlahRoda: ["0", "2", "4", "Banyak"],
+            Kapasitas: ["Kecil", "Sedang", "Besar"],
+            BahanBakar: ["Bensin", "Listrik", "Hybrid", "Lainnya"],
+          },
+          data: [
+            {
+              id: 1,
+              name: "Mobil Sedan",
+              emoji: "🚗",
+              JenisMedia: "Darat",
+              JumlahRoda: "4",
+              Kapasitas: "Sedang",
+              BahanBakar: "Bensin",
+            },
+            {
+              id: 2,
+              name: "Sepeda Motor",
+              emoji: "🏍️",
+              JenisMedia: "Darat",
+              JumlahRoda: "2",
+              Kapasitas: "Kecil",
+              BahanBakar: "Bensin",
+            },
+            {
+              id: 3,
+              name: "Pesawat",
+              emoji: "✈️",
+              JenisMedia: "Udara",
+              JumlahRoda: "Banyak",
+              Kapasitas: "Besar",
+              BahanBakar: "Lainnya",
+            },
+            {
+              id: 4,
+              name: "Kapal",
+              emoji: "🚢",
+              JenisMedia: "Air",
+              JumlahRoda: "0",
+              Kapasitas: "Besar",
+              BahanBakar: "Lainnya",
+            },
+            {
+              id: 5,
+              name: "Sepeda",
+              emoji: "🚲",
+              JenisMedia: "Darat",
+              JumlahRoda: "2",
+              Kapasitas: "Kecil",
+              BahanBakar: "Lainnya",
+            },
+            {
+              id: 6,
+              name: "Bus",
+              emoji: "🚌",
+              JenisMedia: "Darat",
+              JumlahRoda: "Banyak",
+              Kapasitas: "Besar",
+              BahanBakar: "Bensin",
+            },
+            {
+              id: 7,
+              name: "Tesla",
+              emoji: "🚙",
+              JenisMedia: "Darat",
+              JumlahRoda: "4",
+              Kapasitas: "Sedang",
+              BahanBakar: "Listrik",
+            },
+            {
+              id: 8,
+              name: "Helikopter",
+              emoji: "🚁",
+              JenisMedia: "Udara",
+              JumlahRoda: "0",
+              Kapasitas: "Kecil",
+              BahanBakar: "Lainnya",
+            },
+            {
+              id: 9,
+              name: "Perahu",
+              emoji: "⛵",
+              JenisMedia: "Air",
+              JumlahRoda: "0",
+              Kapasitas: "Kecil",
+              BahanBakar: "Lainnya",
+            },
+            {
+              id: 10,
+              name: "Truk",
+              emoji: "🚚",
+              JenisMedia: "Darat",
+              JumlahRoda: "Banyak",
+              Kapasitas: "Besar",
+              BahanBakar: "Bensin",
+            },
+            {
+              id: 11,
+              name: "Skuter Listrik",
+              emoji: "🛴",
+              JenisMedia: "Darat",
+              JumlahRoda: "2",
+              Kapasitas: "Kecil",
+              BahanBakar: "Listrik",
+            },
+            {
+              id: 12,
+              name: "Jet Ski",
+              emoji: "🚤",
+              JenisMedia: "Air",
+              JumlahRoda: "0",
+              Kapasitas: "Kecil",
+              BahanBakar: "Bensin",
+            },
+          ],
+        },
+      };
+
+      let currentDataset = "buah";
+      let dragDropInitialized = false;
+
+      const funFacts = [
+        "<em>Machine learning</em> adalah cabang dari <em>artificial intelligence</em> yang memungkinkan komputer belajar dari data tanpa diprogram secara eksplisit!",
+        "Algoritma <em>machine learning</em> pertama dikembangkan pada tahun 1959 oleh Arthur Samuel untuk permainan catur!",
+        "Netflix menggunakan <em>machine learning</em> untuk merekomendasikan film yang mungkin kamu sukai!",
+        "Sekitar 2,5 kuintiliun <em>bytes</em> data dibuat setiap hari - itulah mengapa kita butuh <em>machine learning</em>!",
+        "<em>Deep learning</em> adalah subset dari <em>machine learning</em> yang terinspirasi dari cara kerja otak manusia!",
+        "Google Translate menggunakan <em>neural machine translation</em> untuk menerjemahkan antar bahasa!",
+        "<em>Supervised learning</em> membutuhkan data berlabel, sedangkan <em>unsupervised learning</em> tidak!",
+        "<em>Overfitting</em> terjadi ketika model terlalu 'menghafal' data pelatihan!",
+      ];
+
+      const featureEncoding = {
+        color: { Merah: 1, Kuning: 2, Hijau: 3, Oranye: 4 },
+        size: { Kecil: 1, Sedang: 2, Besar: 3 },
+        shape: { Bulat: 1, Lonjong: 2, Oval: 3 },
+      };
+
+      // =====================
+      // UTILITY FUNCTIONS
+      // =====================
+      function showToast(message, type = "info") {
+        const container = document.getElementById("toast-container");
+        const toast = document.createElement("div");
+        const bgColor =
+          type === "success"
+            ? "bg-green-500"
+            : type === "error"
+              ? "bg-red-500"
+              : "bg-blue-500";
+        toast.className = `toast ${bgColor} px-4 py-3 rounded-lg shadow-lg text-white text-sm max-w-xs`;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+      }
+
+      function updateFunFact() {
+        const factEl = document.getElementById("fun-fact");
+        factEl.innerHTML =
+          funFacts[Math.floor(Math.random() * funFacts.length)];
+      }
+
+      function updateStats() {
+        document.getElementById("stat-total-data").textContent =
+          state.collectedData.length;
+        document.getElementById("stat-processed").textContent =
+          state.processedData.length;
+        document.getElementById("stat-trained").textContent = state.modelTrained
+          ? "Ya ✅"
+          : "Belum";
+        document.getElementById("stat-trained").className = state.modelTrained
+          ? "font-semibold text-green-400"
+          : "font-semibold text-gray-500";
+        document.getElementById("stat-accuracy").textContent =
+          state.modelTrained ? `${state.modelAccuracy}%` : "-";
+      }
+
+      function updateStepIndicators() {
+        for (let i = 1; i <= 4; i++) {
+          const indicator = document.querySelector(
+            `.step-indicator[data-step="${i}"]`,
+          );
+          const circle = indicator.querySelector(".step-circle");
+          const text = indicator.querySelector(".step-text");
+
+          if (i < state.currentStep) {
+            circle.className =
+              "w-10 h-10 rounded-full bg-green-500 flex items-center justify-center font-bold step-circle";
+            circle.innerHTML = "✓";
+            text.className = "text-sm step-text text-green-400";
+          } else if (i === state.currentStep) {
+            circle.className =
+              "w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center font-bold step-circle";
+            circle.innerHTML = i;
+            text.className = "text-sm step-text text-blue-400";
+          } else {
+            circle.className =
+              "w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center font-bold step-circle";
+            circle.innerHTML = i;
+            text.className = "text-sm step-text text-gray-500";
+          }
+        }
+
+        // Update progress lines
+        for (let i = 1; i < 4; i++) {
+          const line = document.querySelector(
+            `.step-line[data-line="${i}-${i + 1}"] > div`,
+          );
+          line.style.width = state.currentStep > i ? "100%" : "0%";
+        }
+
+        // Update step label
+        const stepLabels = [
+          "Pengumpulan Data",
+          "Pra-proses Data",
+          "Pelatihan Model",
+          "Prediksi",
+        ];
+        document.getElementById("step-label").textContent =
+          stepLabels[state.currentStep - 1];
+      }
+
+      // =====================
+      // SCREEN NAVIGATION
+      // =====================
+      function showScreen(screenName) {
+        document.getElementById("screen-apersepsi").classList.add("hidden");
+        document.getElementById("screen-apersepsi").classList.remove("flex");
+        document.getElementById("screen-bumper").classList.add("hidden");
+        document.getElementById("screen-bumper").classList.remove("flex");
+        document.getElementById("screen-simulator").classList.add("hidden");
+        document.getElementById("screen-simulator").classList.remove("flex");
+
+        const screen = document.getElementById(`screen-${screenName}`);
+        screen.classList.remove("hidden");
+        screen.classList.add("flex");
+
+        state.currentScreen = screenName;
+
+        if (screenName === "simulator") {
+          initializeSimulator();
+        }
+      }
+
+      function showStep(stepNum) {
+        for (let i = 1; i <= 4; i++) {
+          document.getElementById(`step-${i}-content`).classList.add("hidden");
+        }
+        document
+          .getElementById(`step-${stepNum}-content`)
+          .classList.remove("hidden");
+        state.currentStep = stepNum;
+        updateStepIndicators();
+        updateInstructions();
+        updateFunFact();
+      }
+
+      function updateInstructions() {
+        const datasetName = allDatasets[currentDataset]?.name || "data";
+
+        const instructions = {
+          1: `<p class="mb-2">Seret dan lepaskan data ke dalam keranjang pengumpulan untuk memulai proses <span class="italic">machine learning</span>.</p>
+            <ul class="list-disc list-inside text-xs space-y-1 text-gray-400">
+              <li>Pilih jenis <span class="italic">dataset</span> yang ingin digunakan</li>
+              <li>Seret (<span class="italic">drag</span>) item dari daftar sumber data</li>
+              <li>Lepaskan (<span class="italic">drop</span>) ke keranjang pengumpulan</li>
+              <li>Kumpulkan minimal 8 data untuk melanjutkan</li>
+            </ul>`,
+          2: `<p class="mb-2">Konversikan data mentah menjadi format numerik yang dapat dipahami komputer.</p>
+            <ul class="list-disc list-inside text-xs space-y-1 text-gray-400">
+              <li>Ketuk setiap item data di kolom kiri</li>
+              <li>Data akan otomatis dikonversi ke angka</li>
+              <li>Proses ini disebut <span class="italic">feature encoding</span></li>
+              <li>Komputer hanya memahami angka, bukan teks</li>
+              <li>Setiap fitur memiliki kode numerik tersendiri</li>
+              <li>Proses semua data untuk melanjutkan</li>
+            </ul>`,
+          3: `<p class="mb-2">Latih model <span class="italic">machine learning</span> menggunakan data yang sudah diproses.</p>
+            <ul class="list-disc list-inside text-xs space-y-1 text-gray-400">
+              <li><span class="italic">Epoch</span>: berapa kali model melihat seluruh data</li>
+              <li><span class="italic">Learning rate</span>: seberapa cepat model belajar</li>
+              <li>Perhatikan visualisasi <span class="italic">neural network</span></li>
+              <li>Akurasi menunjukkan seberapa baik model belajar</li>
+              <li><span class="italic">Loss</span> menunjukkan tingkat kesalahan model</li>
+              <li>Tunggu hingga pelatihan selesai</li>
+            </ul>`,
+          4: `<p class="mb-2">Gunakan model yang sudah dilatih untuk membuat prediksi pada data baru!</p>
+            <ul class="list-disc list-inside text-xs space-y-1 text-gray-400">
+              <li>Pilih nilai untuk setiap fitur di panel kiri</li>
+              <li>Klik tombol "Prediksi" untuk melihat hasil</li>
+              <li>Model akan mencocokkan pola dari data pelatihan</li>
+              <li>Tingkat keyakinan (<span class="italic">confidence</span>) menunjukkan seberapa yakin model</li>
+              <li>Coba kombinasi fitur yang berbeda!</li>
+            </ul>`,
+        };
+        document.getElementById("instruction-text").innerHTML =
+          instructions[state.currentStep];
+
+        // Show/hide data source panel based on step
+        const dataSourcePanel = document.getElementById("data-source-panel");
+        if (state.currentStep === 1) {
+          dataSourcePanel.classList.remove("hidden");
+        } else {
+          dataSourcePanel.classList.add("hidden");
+        }
+      }
+
+      // =====================
+      // SLIDER FUNCTIONALITY
+      // =====================
+      function initSlider() {
+        const slider = document.getElementById("slider-container");
+        const afterImage = document.getElementById("after-image");
+        const container = slider.parentElement;
+        let isDragging = false;
+
+        function updateSlider(e) {
+          const rect = container.getBoundingClientRect();
+          let x;
+          if (e.touches) {
+            x = e.touches[0].clientX - rect.left;
+          } else {
+            x = e.clientX - rect.left;
+          }
+
+          const percentage = Math.max(0, Math.min(100, (x / rect.width) * 100));
+          slider.style.left = `${percentage}%`;
+          afterImage.style.clipPath = `inset(0 ${100 - percentage}% 0 0)`;
+        }
+
+        slider.addEventListener("mousedown", () => (isDragging = true));
+        slider.addEventListener("touchstart", () => (isDragging = true));
+        document.addEventListener("mouseup", () => (isDragging = false));
+        document.addEventListener("touchend", () => (isDragging = false));
+
+        container.addEventListener("mousemove", (e) => {
+          if (isDragging) updateSlider(e);
+        });
+        container.addEventListener("touchmove", (e) => {
+          if (isDragging) {
+            e.preventDefault();
+            updateSlider(e);
+          }
+        });
+
+        container.addEventListener("click", updateSlider);
+      }
+
+      // =====================
+      // SIMULATOR INITIALIZATION
+      // =====================
+      function initializeSimulator() {
+        generateDataItems();
+        setupDragAndDrop();
+        drawNeuralNetwork();
+        updateStats();
+        updateStepIndicators();
+        updateInstructions();
+      }
+
+      function generateDataItems() {
+        const container = document.getElementById("data-items");
+        container.innerHTML = "";
+
+        const dataset = allDatasets[currentDataset];
+        const features = dataset.features;
+
+        dataset.data.forEach((item) => {
+          const el = document.createElement("div");
+          el.className =
+            "draggable bg-slate-700 rounded-lg p-3 flex items-center gap-3 cursor-grab select-none";
+          el.setAttribute("draggable", "true");
+          el.dataset.itemId = item.id;
+          el.dataset.datasetType = currentDataset;
+
+          // Generate feature summary
+          const featureSummary = features
+            .slice(0, 2)
+            .map((f) => item[f])
+            .join(" • ");
+
+          el.innerHTML = `
+          <span class="text-2xl">${item.emoji}</span>
+          <div class="text-sm">
+            <p class="font-medium">${item.name}</p>
+            <p class="text-xs text-gray-400">${featureSummary}</p>
+          </div>
+        `;
+          container.appendChild(el);
+        });
+      }
+
+      function setupDragAndDrop() {
+        if (dragDropInitialized) return;
+
+        dragDropInitialized = true;
+        const dropZone = document.getElementById("drop-zone-collect");
+        const dataItems = document.getElementById("data-items");
+
+        // Touch drag support
+        let draggedElement = null;
+        let draggedItem = null;
+
+        dataItems.addEventListener("touchstart", (e) => {
+          const item = e.target.closest(".draggable");
+          if (item) {
+            draggedElement = item;
+            const itemId = parseInt(item.dataset.itemId);
+            const dataset = allDatasets[currentDataset];
+            draggedItem = dataset.data.find((d) => d.id === itemId);
+            item.classList.add("dragging");
+          }
+        });
+
+        dataItems.addEventListener("touchmove", (e) => {
+          if (!draggedElement) return;
+
+          e.preventDefault();
+
+          const touch = e.touches[0];
+          const rect = dropZone.getBoundingClientRect();
+
+          const isOverDropZone =
+            touch.clientX >= rect.left &&
+            touch.clientX <= rect.right &&
+            touch.clientY >= rect.top &&
+            touch.clientY <= rect.bottom;
+
+          if (isOverDropZone) {
+            dropZone.classList.add("drag-over");
+          } else {
+            dropZone.classList.remove("drag-over");
+          }
+        });
+
+        document.addEventListener("touchend", (e) => {
+          if (draggedElement && draggedItem) {
+            const touch = e.changedTouches[0];
+            const dropZoneRect = dropZone.getBoundingClientRect();
+
+            if (
+              touch.clientX >= dropZoneRect.left &&
+              touch.clientX <= dropZoneRect.right &&
+              touch.clientY >= dropZoneRect.top &&
+              touch.clientY <= dropZoneRect.bottom
+            ) {
+              addToCollection(draggedItem, draggedElement);
+            }
+
+            draggedElement.classList.remove("dragging");
+            dropZone.classList.remove("drag-over");
+            draggedElement = null;
+            draggedItem = null;
+          }
+        });
+
+        // Mouse drag support
+        dataItems.addEventListener("dragstart", (e) => {
+          const item = e.target.closest(".draggable");
+          if (item) {
+            const itemId = parseInt(item.dataset.itemId);
+            e.dataTransfer.setData("text/plain", itemId);
+            item.classList.add("dragging");
+          }
+        });
+
+        dataItems.addEventListener("dragend", (e) => {
+          const item = e.target.closest(".draggable");
+          if (item) {
+            item.classList.remove("dragging");
+          }
+        });
+
+        dropZone.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          dropZone.classList.add("drag-over");
+        });
+
+        dropZone.addEventListener("dragleave", () => {
+          dropZone.classList.remove("drag-over");
+        });
+
+        dropZone.addEventListener("drop", (e) => {
+          e.preventDefault();
+          dropZone.classList.remove("drag-over");
+
+          const itemId = parseInt(e.dataTransfer.getData("text/plain"));
+          if (isNaN(itemId)) return;
+          const dataset = allDatasets[currentDataset];
+          const dataItem = dataset.data.find((d) => d.id === itemId);
+          const sourceItem = document.querySelector(
+            `.draggable[data-item-id="${itemId}"]`,
+          );
+
+          if (dataItem && sourceItem) {
+            addToCollection(dataItem, sourceItem);
+          }
+        });
+      }
+
+      function addToCollection(dataItem, sourceItem) {
+        if (
+          state.collectedData.find(
+            (d) => d.id === dataItem.id && d.datasetType === currentDataset,
+          )
+        ) {
+          showToast("Data ini sudah dikumpulkan!", "error");
+          return;
+        }
+
+        state.collectedData.push({ ...dataItem, datasetType: currentDataset });
+        sourceItem.remove();
+
+        const display = document.getElementById("collected-data-display");
+        const hint = document.getElementById("empty-hint");
+        if (hint) hint.remove();
+
+        const chip = document.createElement("div");
+        chip.className =
+          "bg-blue-500/20 border border-blue-500/30 rounded-lg px-3 py-2 flex items-center gap-2 text-sm success-animation";
+        chip.innerHTML = `<span>${dataItem.emoji}</span><span>${dataItem.name}</span>`;
+        display.appendChild(chip);
+
+        document.getElementById("collected-count").textContent =
+          state.collectedData.length;
+        if (state.collectedData.length >= 8) {
+          showToast(
+            "Jumlah data mencukupi. Kamu dapat melanjutkan ke tahap berikutnya.",
+            "success",
+          );
+        }
+        updateStats();
+
+        const btn = document.getElementById("btn-next-step-1");
+        btn.disabled = state.collectedData.length < 8;
+
+        showToast(`${dataItem.name} ditambahkan!`, "success");
+      }
+
+      // =====================
+      // STEP 2: PREPROCESSING
+      // =====================
+      function initStep2() {
+        const rawList = document.getElementById("raw-data-list");
+        rawList.innerHTML = "";
+
+        const dataset = allDatasets[currentDataset];
+        const features = dataset.features;
+
+        state.collectedData.forEach((dataItem) => {
+          const item = document.createElement("div");
+          item.className =
+            "bg-slate-700 rounded-lg p-3 cursor-pointer hover:bg-slate-600 transition";
+          item.dataset.itemId = dataItem.id;
+
+          // Generate feature display
+          const featureDisplay = features
+            .map((f) => `${f}: ${dataItem[f]}`)
+            .join(" | ");
+
+          item.innerHTML = `
+          <div class="flex items-center gap-2 mb-1">
+            <span>${dataItem.emoji}</span>
+            <span class="font-medium">${dataItem.name}</span>
+          </div>
+          <div class="text-xs text-gray-400">
+            ${featureDisplay}
+          </div>
+        `;
+          item.onclick = () => processData(dataItem, item);
+          rawList.appendChild(item);
+        });
+
+        // Update feature encoding panel
+        updateFeatureEncodingPanel();
+
+        document.getElementById("processed-data-list").innerHTML =
+          '<p class="text-gray-500 text-sm text-center py-4">Ketuk item di kiri untuk memproses</p>';
+        document.getElementById("total-to-process").textContent =
+          state.collectedData.length;
+      }
+
+      function updateFeatureEncodingPanel() {
+        const dataset = allDatasets[currentDataset];
+        const container = document.getElementById("feature-encoding-grid");
+        if (!container) return;
+
+        let html = "";
+        dataset.features.forEach((feature) => {
+          const options = dataset.featureOptions[feature];
+          const encodingStr = options
+            .map((opt, idx) => `${opt}=${idx + 1}`)
+            .join(", ");
+          html += `
+          <div class="bg-slate-800 rounded-lg p-3">
+            <p class="text-gray-400 mb-1">${feature}</p>
+            <p class="font-mono text-xs">${encodingStr}</p>
+          </div>
+        `;
+        });
+        container.innerHTML = html;
+      }
+
+      function processData(dataItem, sourceItem) {
+        if (state.processedData.find((d) => d.id === dataItem.id)) {
+          showToast("Data ini sudah diproses!", "error");
+          return;
+        }
+
+        const dataset = allDatasets[currentDataset];
+        const features = dataset.features;
+
+        // Generate encoded values
+        const encodedValues = features.map((f) => {
+          const options = dataset.featureOptions[f];
+          return options.indexOf(dataItem[f]) + 1;
+        });
+
+        const processed = {
+          id: dataItem.id,
+          name: dataItem.name,
+          emoji: dataItem.emoji,
+          encoded: encodedValues,
+        };
+
+        state.processedData.push(processed);
+        sourceItem.classList.add("opacity-50");
+        sourceItem.classList.remove("cursor-pointer", "hover:bg-slate-600");
+        sourceItem.onclick = null;
+
+        const processedList = document.getElementById("processed-data-list");
+        if (state.processedData.length === 1) {
+          processedList.innerHTML = "";
+        }
+
+        const item = document.createElement("div");
+        item.className =
+          "bg-green-500/20 border border-green-500/30 rounded-lg p-3 success-animation";
+        item.innerHTML = `
+        <div class="flex items-center gap-2 mb-1">
+          <span>${processed.emoji}</span>
+          <span class="font-medium text-green-400">${processed.name}</span>
+        </div>
+        <div class="text-xs font-mono text-gray-300">
+          [${processed.encoded.join(", ")}]
+        </div>
+      `;
+        processedList.appendChild(item);
+
+        document.getElementById("processed-count").textContent =
+          state.processedData.length;
+        updateStats();
+
+        const btn = document.getElementById("btn-next-step-2");
+        btn.disabled = state.processedData.length < state.collectedData.length;
+
+        showToast(`${dataItem.name} berhasil diproses!`, "success");
+      }
+
+      // =====================
+      // STEP 3: TRAINING
+      // =====================
+      function drawNeuralNetwork() {
+        const svg = document.getElementById("neural-net-svg");
+        const width = svg.clientWidth || 400;
+        const height = svg.clientHeight || 180;
+
+        const layers = [3, 5, 4, 1];
+        const nodeRadius = 12;
+        const layerSpacing = width / (layers.length + 1);
+
+        let svgContent = "";
+        let nodes = [];
+
+        // Calculate node positions
+        layers.forEach((nodeCount, layerIndex) => {
+          const x = layerSpacing * (layerIndex + 1);
+          const layerNodes = [];
+
+          for (let i = 0; i < nodeCount; i++) {
+            const y = (height / (nodeCount + 1)) * (i + 1);
+            layerNodes.push({ x, y });
+          }
+          nodes.push(layerNodes);
+        });
+
+        // Draw connections
+        for (let i = 0; i < nodes.length - 1; i++) {
+          nodes[i].forEach((fromNode) => {
+            nodes[i + 1].forEach((toNode) => {
+              svgContent += `<line x1="${fromNode.x}" y1="${fromNode.y}" x2="${toNode.x}" y2="${toNode.y}" stroke="#475569" stroke-width="1" class="connection-line"/>`;
+            });
+          });
+        }
+
+        // Draw nodes
+        nodes.forEach((layer, layerIndex) => {
+          layer.forEach((node, nodeIndex) => {
+            const nodeId = `node-${layerIndex}-${nodeIndex}`;
+            svgContent += `<circle id="${nodeId}" cx="${node.x}" cy="${node.y}" r="${nodeRadius}" fill="#1e293b" stroke="#3b82f6" stroke-width="2" class="neural-node"/>`;
+          });
+        });
+
+        // Labels
+        svgContent += `<text x="${layerSpacing}" y="${
+          height - 5
+        }" fill="#94a3b8" font-size="10" text-anchor="middle" font-style="italic">Input</text>`;
+        svgContent += `<text x="${layerSpacing * 2}" y="${
+          height - 5
+        }" fill="#94a3b8" font-size="10" text-anchor="middle" font-style="italic">Hidden 1</text>`;
+        svgContent += `<text x="${layerSpacing * 3}" y="${
+          height - 5
+        }" fill="#94a3b8" font-size="10" text-anchor="middle" font-style="italic">Hidden 2</text>`;
+        svgContent += `<text x="${layerSpacing * 4}" y="${
+          height - 5
+        }" fill="#94a3b8" font-size="10" text-anchor="middle" font-style="italic">Output</text>`;
+
+        svg.innerHTML = svgContent;
+      }
+
+      function animateNetworkFlow() {
+        const inputNodes = document.querySelectorAll('[id^="node-0-"]');
+        const hidden1Nodes = document.querySelectorAll('[id^="node-1-"]');
+        const hidden2Nodes = document.querySelectorAll('[id^="node-2-"]');
+        const outputNodes = document.querySelectorAll('[id^="node-3-"]');
+
+        const activateLayer = (nodes, delay) => {
+          setTimeout(() => {
+            nodes.forEach((node) => {
+              node.classList.add("active", "pulse");
+
+              setTimeout(() => {
+                node.classList.remove("active", "pulse");
+              }, 250);
+            });
+          }, delay);
+        };
+
+        activateLayer(inputNodes, 0);
+        activateLayer(hidden1Nodes, 100);
+        activateLayer(hidden2Nodes, 200);
+        activateLayer(outputNodes, 300);
+      }
+
+      function startTraining() {
+        if (state.trainingInProgress) return;
+
+        state.trainingInProgress = true;
+        const epochs = parseInt(document.getElementById("epoch-slider").value);
+        const lr = parseInt(document.getElementById("lr-slider").value) / 100;
+
+        document.getElementById("btn-start-training").disabled = true;
+        document.getElementById("btn-start-training").textContent =
+          "⏳ Melatih...";
+
+        let currentEpoch = 0;
+        const interval = setInterval(() => {
+          currentEpoch++;
+
+          // Simulate training metrics
+          const progress = (currentEpoch / epochs) * 100;
+          const learningFactor = 0.8 + lr * 2;
+
+          const accuracy = Math.min(
+            95,
+            55 +
+              (currentEpoch / epochs) * (35 * learningFactor) +
+              Math.random() * 2,
+          );
+
+          const loss = Math.max(1, 100 - accuracy + (1 - lr) * 10);
+
+          document.getElementById("current-epoch").textContent =
+            `${currentEpoch} / ${epochs}`;
+          document.getElementById("current-accuracy").textContent =
+            `${accuracy.toFixed(1)}%`;
+          document.getElementById("current-loss").textContent = `${loss.toFixed(
+            1,
+          )}%`;
+          document.getElementById("training-progress").style.width =
+            `${progress}%`;
+
+          // Animate neural network nodes
+          animateNetworkFlow();
+
+          if (currentEpoch >= epochs) {
+            clearInterval(interval);
+            state.trainingInProgress = false;
+            state.modelTrained = true;
+            state.modelAccuracy = Math.round(accuracy);
+
+            document.getElementById("btn-start-training").textContent =
+              "✅ Pelatihan Selesai";
+            document.getElementById("btn-next-step-3").disabled = false;
+            updateStats();
+
+            showToast(
+              `Model berhasil dilatih dengan akurasi ${state.modelAccuracy}%!`,
+              "success",
+            );
+          }
+        }, 300);
+      }
+
+      // =====================
+      // STEP 4: PREDICTION
+      // =====================
+      function initStep4() {
+        const dataset = allDatasets[currentDataset];
+        const features = dataset.features;
+        const inputContainer = document.getElementById("prediction-inputs");
+
+        // Reset selected features
+        state.selectedFeatures = {};
+
+        // Get feature labels for display
+        const featureLabels = {
+          // Buah
+          Warna: "Warna",
+          Ukuran: "Ukuran",
+          Bentuk: "Bentuk",
+          // Cuaca
+          Suhu: "Suhu",
+          Kelembapan: "Kelembapan",
+          AnginKencang: "Angin Kencang",
+          Mendung: "Mendung",
+          // Hewan
+          Habitat: "Habitat",
+          JumlahKaki: "Jumlah Kaki",
+          BisaTerbang: "Bisa Terbang",
+          Makanan: "Jenis Makanan",
+          // Kendaraan
+          JenisMedia: "Jenis Media",
+          JumlahRoda: "Jumlah Roda",
+          Kapasitas: "Kapasitas",
+          BahanBakar: "Bahan Bakar",
+        };
+
+        let html = `<p class="text-xs text-gray-500 mb-3 italic">Dataset: ${dataset.name}</p>`;
+        features.forEach((feature, idx) => {
+          const options = dataset.featureOptions[feature];
+          const label = featureLabels[feature] || feature;
+          html += `
+          <div>
+            <label class="text-sm text-gray-400 mb-2 block">${label}:</label>
+            <div class="flex flex-wrap gap-2">
+              ${options
+                .map(
+                  (opt) => `
+                <button class="feature-btn flex-1 min-w-fit py-2 px-3 rounded-lg bg-slate-700 border-2 border-transparent hover:border-cyan-500 hover:bg-slate-600 transition text-sm"
+                        data-feature="${feature}"
+                        data-value="${opt}">
+                  ${opt}
+                </button>
+              `,
+                )
+                .join("")}
+            </div>
+          </div>
+        `;
+        });
+
+        inputContainer.innerHTML = html;
+
+        // Setup feature buttons with highlight effect
+        document.querySelectorAll(".feature-btn").forEach((btn) => {
+          btn.onclick = () => {
+            const feature = btn.dataset.feature;
+            const value = btn.dataset.value;
+
+            // Remove selection from other buttons in same feature group
+            document
+              .querySelectorAll(`.feature-btn[data-feature="${feature}"]`)
+              .forEach((b) => {
+                b.classList.remove(
+                  "border-cyan-500",
+                  "bg-cyan-500/30",
+                  "text-cyan-300",
+                  "font-semibold",
+                );
+                b.classList.add("border-transparent", "bg-slate-700");
+              });
+
+            // Add selection to clicked button with highlight
+            btn.classList.remove("border-transparent", "bg-slate-700");
+            btn.classList.add(
+              "border-cyan-500",
+              "bg-cyan-500/30",
+              "text-cyan-300",
+              "font-semibold",
+            );
+            state.selectedFeatures[feature] = value;
+
+            checkPredictReady();
+          };
+        });
+      }
+
+      function checkPredictReady() {
+        const dataset = allDatasets[currentDataset];
+        const features = dataset.features;
+        const ready = features.every((f) => state.selectedFeatures[f]);
+        document.getElementById("btn-predict").disabled = !ready;
+      }
+
+      function makePrediction() {
+        const result = document.getElementById("prediction-result");
+        const dataset = allDatasets[currentDataset];
+        const features = dataset.features;
+
+        const encodedInput = features.map((feature) => {
+          const options = dataset.featureOptions[feature];
+          return options.indexOf(state.selectedFeatures[feature]) + 1;
+        });
+
+        // Show loading
+        result.innerHTML = `
+        <div class="text-center">
+          <div class="text-4xl mb-4 animate-bounce">🔮</div>
+          <p class="text-gray-400">Memproses prediksi...</p>
+        </div>
+      `;
+
+        setTimeout(() => {
+          // Find best match based on features
+          let candidateScores = [];
+
+          const maxScore = features.length;
+
+          state.processedData.forEach((item) => {
+            let score = 0;
+
+            item.encoded.forEach((value, idx) => {
+              if (value === encodedInput[idx]) {
+                score += maxScore - idx;
+              }
+            });
+
+            candidateScores.push({
+              item,
+              score,
+            });
+          });
+          candidateScores.sort((a, b) => b.score - a.score);
+
+          const bestCandidate = candidateScores[0];
+
+          if (!bestCandidate) {
+            result.innerHTML = `
+              <div class="text-center">
+                <div class="text-5xl mb-3">⚠️</div>
+                <p class="text-red-400 font-semibold">
+                  Tidak ada data yang dapat diprediksi
+                </p>
+              </div>
+            `;
+
+            showToast(
+              "Prediksi gagal karena model belum memiliki data.",
+              "error",
+            );
+
+            return;
+          }
+
+          const bestMatch = bestCandidate.item;
+          const bestScore = bestCandidate.score;
+
+          const maxPossibleScore = (maxScore * (maxScore + 1)) / 2;
+
+          let confidence = Math.round((bestScore / maxPossibleScore) * 100);
+
+          confidence = Math.max(30, confidence);
+
+          const alternativeCandidates = candidateScores
+            .filter(
+              (candidate) =>
+                candidate.item.id !== bestMatch.id && candidate.score > 0,
+            )
+            .slice(0, 4)
+            .map((candidate) => {
+              const similarity = Math.round(
+                (candidate.score / maxPossibleScore) * 100,
+              );
+
+              let matchLabel = "";
+              let matchColor = "";
+
+              if (similarity >= 75) {
+                matchLabel = "Tinggi";
+                matchColor = "text-green-400";
+              } else if (similarity >= 50) {
+                matchLabel = "Sedang";
+                matchColor = "text-yellow-400";
+              } else {
+                matchLabel = "Rendah";
+                matchColor = "text-red-400";
+              }
+
+              return `
+                <div class="flex justify-between items-center bg-slate-700/30 rounded-lg px-3 py-2">
+                  <div>
+                    ${candidate.item.emoji}
+                    ${candidate.item.name}
+                  </div>
+
+                  <div class="text-right">
+                    <div class="text-cyan-400 font-semibold">
+                      ${similarity}%
+                    </div>
+                    <div class="text-xs ${matchColor}">
+                      ${matchLabel}
+                    </div>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+
+          const alternativePanel = document.getElementById(
+            "alternative-candidates-panel",
+          );
+
+          const alternativeList = document.getElementById(
+            "alternative-candidates-list",
+          );
+
+          if (alternativeCandidates.length > 0) {
+            alternativePanel.classList.remove("hidden");
+            alternativeList.innerHTML = alternativeCandidates;
+          } else {
+            alternativePanel.classList.add("hidden");
+            alternativeList.innerHTML = "";
+          }
+
+          // Generate input summary
+          const inputSummary = features
+            .map((f) => state.selectedFeatures[f])
+            .join(", ");
+
+          result.innerHTML = `
+          <div class="text-center success-animation">
+            <div class="text-6xl mb-4">${bestMatch.emoji}</div>
+            <h3 class="text-2xl font-bold text-green-400 mb-2">${
+              bestMatch.name
+            }</h3>
+            <div class="bg-slate-800 rounded-lg p-4 mb-4">
+              <p class="text-sm text-gray-400 mb-2">Tingkat Keyakinan (<span class="italic">Confidence</span>)</p>
+              <div class="w-full h-4 bg-slate-700 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-green-500 to-emerald-400 transition-all duration-500" style="width: ${confidence}%"></div>
+              </div>
+              <p class="text-xl font-bold mt-2 text-green-400">${confidence.toFixed(
+                1,
+              )}%</p>
+            </div>
+            <div class="text-sm text-gray-400">
+              <p><span class="italic">Input</span>: ${inputSummary}</p>
+            </div>
+
+
+          </div>
+        `;
+
+          showToast(
+            `Prediksi: ${bestMatch.name} dengan keyakinan ${confidence.toFixed(
+              1,
+            )}%`,
+            "success",
+          );
+        }, 1500);
+      }
+
+      // =====================
+      // ASSESSMENT QUESTIONS
+      // =====================
+
+      const assessmentQuestions = [
+        {
+          id: 1,
+          type: "if_then",
+          question:
+            "Jika jumlah data yang digunakan untuk melatih model sangat sedikit, hasil prediksi kemungkinan ....",
+          options: [
+            "makin akurat",
+            "lebih sulit mengenali pola data",
+            "tidak membutuhkan pelatihan",
+            "selalu benar",
+            "tidak dipengaruhi kualitas data",
+          ],
+          answer: 1,
+        },
+
+        {
+          id: 2,
+          type: "if_then",
+          question:
+            "Jika data tidak melalui proses pra-proses sebelum pelatihan, model kemungkinan ....",
+          options: [
+            "lebih mudah belajar",
+            "mengenali pola dengan sempurna",
+            "mengalami kesulitan mengolah data",
+            "langsung menghasilkan prediksi terbaik",
+            "tidak memerlukan fitur",
+          ],
+          answer: 2,
+        },
+
+        {
+          id: 3,
+          type: "if_then",
+          question:
+            "Jika akurasi model meningkat selama pelatihan, dapat disimpulkan bahwa model ....",
+          options: [
+            "makin baik mengenali pola",
+            "menghapus data pelatihan",
+            "mengurangi jumlah fitur",
+            "menghentikan proses belajar",
+            "tidak menghasilkan prediksi",
+          ],
+          answer: 0,
+        },
+
+        {
+          id: 4,
+          type: "multiple_choice",
+          question:
+            "Pada simulasi ditemukan dua kandidat alternatif dengan tingkat kecocokan yang hampir sama. Kesimpulan yang paling tepat adalah ....",
+          options: [
+            "model mengalami kerusakan",
+            "data masukan memiliki kemiripan dengan lebih dari satu kategori",
+            "prediksi tidak dapat digunakan",
+            "semua kandidat pasti benar",
+            "proses pelatihan gagal",
+          ],
+          answer: 1,
+        },
+
+        {
+          id: 5,
+          type: "multiple_choice",
+          question:
+            "Dua model dilatih menggunakan data yang berbeda. Model A memiliki akurasi lebih tinggi daripada Model B. Faktor yang paling mungkin memengaruhi hasil tersebut adalah ....",
+          options: [
+            "warna tampilan simulator",
+            "jumlah dan kualitas data pelatihan",
+            "ukuran layar perangkat",
+            "jumlah tombol pada simulator",
+            "nama dataset",
+          ],
+          answer: 1,
+        },
+
+        {
+          id: 6,
+          type: "multiple_choice",
+          question:
+            "Untuk apa data kategori pada simulasi perlu diubah menjadi angka saat pra-proses?",
+          options: [
+            "Agar data terlihat lebih menarik",
+            "Agar model dapat mengolah data tersebut",
+            "Agar jumlah data bertambah",
+            "Agar prediksi selalu benar",
+            "Agar fitur menjadi lebih sedikit",
+          ],
+          answer: 1,
+        },
+
+        {
+          id: 7,
+          type: "matching",
+          title: "Jodohkan Tahapan dan Fungsinya",
+          leftTitle: "Tahapan",
+          rightTitle: "Fungsinya",
+          leftItems: [
+            "Pengumpulan Data",
+            "Pra-proses Data",
+            "Pelatihan Model",
+            "Prediksi",
+            "Akurasi",
+          ],
+          rightItems: [
+            "Mengubah data menjadi format numerik",
+            "Mengumpulkan contoh data",
+            "Mempelajari pola data",
+            "Menghasilkan perkiraan hasil",
+            "Tingkat ketepatan model",
+            "Menghapus data",
+            "Menampilkan kandidat alternatif",
+          ],
+          answers: [1, 0, 2, 3, 4],
+        },
+
+        {
+          id: 8,
+          type: "matching",
+          title: "Jodohkan Istilah dan Keterangannya",
+
+          leftTitle: "Istilah",
+          rightTitle: "Keterangan",
+
+          leftItems: ["Fitur", "Dataset", "Loss", "Model", "Prediksi"],
+
+          rightItems: [
+            "Karakteristik yang digunakan untuk mengenali pola",
+            "Kumpulan data yang digunakan",
+            "Tingkat kesalahan model",
+            "Hasil perkiraan yang diberikan sistem",
+            "Sistem yang mempelajari pola data",
+            "Tampilan antarmuka",
+            "Kecepatan internet",
+          ],
+
+          answers: [0, 1, 2, 4, 3],
+        },
+
+        {
+          id: 9,
+          type: "essay",
+          question:
+            "Menurutmu, mengapa proses pra-proses data perlu dilakukan sebelum pelatihan model?",
+        },
+
+        {
+          id: 10,
+          type: "essay",
+          question:
+            "Menurutmu, apa yang dapat dilakukan agar hasil prediksi model menjadi lebih baik?",
+        },
+      ];
+
+      function formatQuestionText(text) {
+        return text
+          .replaceAll(
+            "machine learning",
+            "<span class='italic-word'>machine learning</span>",
+          )
+          .replaceAll(
+            "learning rate",
+            "<span class='italic-word'>learning rate</span>",
+          )
+          .replaceAll("dataset", "<span class='italic-word'>dataset</span>")
+          .replaceAll("epoch", "<span class='italic-word'>epoch</span>")
+          .replaceAll("loss", "<span class='italic-word'>loss</span>");
+      }
+
+      function drawMatchingLines() {
+        const svg = document.getElementById("matching-svg");
+
+        if (!svg) return;
+
+        svg.innerHTML = "";
+
+        const container = document.getElementById("matching-container");
+
+        const containerRect = container.getBoundingClientRect();
+
+        Object.entries(state.matchingPairs).forEach(
+          ([leftIndex, rightIndex]) => {
+            const leftElement = document.querySelector(
+              `[data-left-index="${leftIndex}"]`,
+            );
+
+            const rightElement = document.querySelector(
+              `[data-right-index="${rightIndex}"]`,
+            );
+
+            if (!leftElement || !rightElement) return;
+
+            const leftRect = leftElement.getBoundingClientRect();
+
+            const rightRect = rightElement.getBoundingClientRect();
+
+            const x1 = leftRect.right - containerRect.left;
+
+            const y1 = leftRect.top + leftRect.height / 2 - containerRect.top;
+
+            const x2 = rightRect.left - containerRect.left;
+
+            const y2 = rightRect.top + rightRect.height / 2 - containerRect.top;
+
+            svg.innerHTML += `
+        <line
+          x1="${x1}"
+          y1="${y1}"
+          x2="${x2}"
+          y2="${y2}"
+          stroke="#38bdf8"
+          stroke-width="4"
+          stroke-linecap="round"
+        />
+      `;
+          },
+        );
+      }
+
+      function showQuestion() {
+        const container = document.getElementById("assessment-content");
+
+        console.log(
+          "SHOW QUESTION",
+          state.currentQuestionIndex,
+          assessmentQuestions[state.currentQuestionIndex]?.id,
+        );
+
+        if (!state.assessmentStarted) {
+          container.innerHTML = `
+            <div class="glass-card rounded-xl p-6 text-center">
+              <div class="text-6xl mb-4">🚀</div>
+
+              <h3 class="text-2xl font-bold mb-2">
+                Siap Memulai Asesmen?
+              </h3>
+
+              <p class="text-gray-400 mb-6">
+                Klik tombol di bawah untuk mulai mengerjakan soal.
+              </p>
+
+              <button
+                id="btn-start-assessment"
+                class="px-6 py-3 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg font-semibold"
+              >
+                ▶️ Lanjut ke Soal
+              </button>
+            </div>
+          `;
+
+          document.getElementById("btn-start-assessment").onclick = () => {
+            state.assessmentStarted = true;
+
+            document.getElementById("assessment-intro").classList.add("hidden");
+
+            showQuestion();
+          };
+
+          return;
+        }
+
+        const question = assessmentQuestions[state.currentQuestionIndex];
+
+        if (
+          question.type === "if_then" ||
+          question.type === "multiple_choice"
+        ) {
+          const optionsHtml = question.options
+            .map(
+              (option, index) => `
+        <label
+          class="flex items-start gap-3 p-3 rounded-lg bg-slate-800 hover:bg-slate-700 cursor-pointer transition"
+        >
+         <input
+            type="radio"
+            name="assessment-answer"
+            value="${index}"
+            class="mt-1 w-5 h-5 accent-cyan-400"
+          >
+
+          <span>
+            ${formatQuestionText(option)}
+          </span>
+        </label>
+      `,
+            )
+            .join("");
+
+          container.innerHTML = `
+            <div class="glass-card rounded-xl p-6">
+
+              <div class="mb-4">
+                <span class="text-yellow-400 font-semibold">
+                  Soal ${state.currentQuestionIndex + 1}
+                  dari ${assessmentQuestions.length}
+                </span>
+              </div>
+
+              <h3 class="text-xl font-semibold mb-6">
+                ${formatQuestionText(question.question)}
+              </h3>
+
+              <div class="space-y-3">
+                ${optionsHtml}
+              </div>
+
+              <div class="mt-6 text-center">
+                <button
+                  id="btn-check-answer"
+                  class="px-6 py-3 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg font-semibold"
+                >
+                  ✔️ Periksa Jawaban
+                </button>
+              </div>
+
+            </div>
+          `;
+
+          const checkBtn = document.getElementById("btn-check-answer");
+
+          checkBtn.addEventListener("click", () => {
+            const selected = document.querySelector(
+              'input[name="assessment-answer"]:checked',
+            );
+
+            if (!selected) {
+              showToast("Pilih salah satu jawaban terlebih dahulu.", "warning");
+              return;
+            }
+
+            const selectedAnswer = parseInt(selected.value);
+
+            if (selectedAnswer === question.answer) {
+              showCorrectPopup();
+            } else {
+              showWrongPopup();
+            }
+          });
+
+          return;
+        }
+
+        if (question.type === "matching") {
+          if (!state.matchingAnswers) {
+            state.matchingAnswers = {};
+          }
+
+          if (!state.matchingAnswers[question.id]) {
+            state.matchingAnswers[question.id] = {};
+          }
+
+          state.matchingPairs = state.matchingAnswers[question.id];
+
+          state.selectedLeftItem = null;
+
+          if (!state.matchingPairs) {
+            state.matchingPairs = {};
+          }
+          const leftItems = question.leftItems
+            .map(
+              (item, index) => `
+                <div
+                  class="matching-left-item bg-slate-800 border border-cyan-500/40 rounded-xl px-5 py-3 cursor-pointer transition"
+                  data-left-index="${index}"
+                >
+                  <div class="flex items-center gap-4">
+                    <div class="w-6 h-6 rounded-full bg-cyan-400 flex-shrink-0"></div>
+                    <span>${item}</span>
+                  </div>
+                </div>
+              `,
+            )
+            .join("");
+
+          const rightItems = question.rightItems
+            .map(
+              (item, index) => `
+                <div
+                  class="matching-right-item bg-slate-800 border border-green-500/40 rounded-xl px-5 py-3 cursor-pointer transition"
+                  data-right-index="${index}"
+                >
+                  <div class="flex items-center gap-4">
+                    <div class="w-6 h-6 rounded-full border-2 border-green-400 flex-shrink-0"></div>
+                    <span>${item}</span>
+                  </div>
+                </div>
+              `,
+            )
+            .join("");
+
+          container.innerHTML = `
+            <div class="glass-card rounded-xl p-6">
+
+              <div class="mb-4">
+                <span class="text-yellow-400 font-semibold">
+                  Soal ${state.currentQuestionIndex + 1}
+                  dari ${assessmentQuestions.length}
+                </span>
+              </div>
+
+              <h3 class="text-xl font-semibold mb-6">
+                ${question.title}
+              </h3>
+
+              <div class="mb-6 p-4 rounded-xl border border-cyan-500/40 bg-slate-900/40">
+                <h4 class="font-semibold text-yellow-400 mb-2">
+                  💡 Cara Mengerjakan
+                </h4>
+
+                <ol class="list-decimal list-inside text-gray-300 space-y-1 text-sm">
+                  <li>Klik salah satu item pada kolom Tahapan.</li>
+                  <li>Klik pasangan yang sesuai pada kolom Fungsinya.</li>
+                  <li>Ulangi hingga semua pasangan terhubung.</li>
+                  <li>Klik tombol Periksa Jawaban setelah semua pasangan selesai dibuat.</li>
+                </ol>
+              </div>
+
+              <div
+                id="matching-container"
+                class="relative"
+              >
+
+                <div class="grid md:grid-cols-2 gap-24">
+
+                  <div>
+                    <h4 class="font-semibold text-cyan-400 mb-3 text-lg">
+                      ${question.leftTitle}
+                    </h4>
+
+                    <div class="space-y-3">
+                      ${leftItems}
+                    </div>
+                  </div>
+
+                  <div>
+                    <h4 class="font-semibold text-green-400 mb-3 text-lg">
+                      ${question.rightTitle}
+                    </h4>
+
+                    <div class="space-y-3">
+                      ${rightItems}
+                    </div>
+                  </div>
+
+                </div>
+
+                <svg
+                  id="matching-svg"
+                  class="absolute inset-0 w-full h-full pointer-events-none"
+                ></svg>
+
+              </div>
+
+              <div class="mt-8 text-center">
+                <button
+                  id="btn-check-matching"
+                  class="px-6 py-3 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg font-semibold opacity-50 cursor-not-allowed"
+                  disabled
+                >
+                  ✔️ Periksa Jawaban
+                </button>
+              </div>
+
+            </div>
+          `;
+
+          const leftElements = document.querySelectorAll(".matching-left-item");
+
+          leftElements.forEach((element) => {
+            element.addEventListener("click", () => {
+              leftElements.forEach((item) => {
+                item.classList.remove(
+                  "ring-4",
+                  "ring-cyan-400",
+                  "bg-cyan-500/20",
+                );
+              });
+
+              element.classList.add(
+                "ring-4",
+                "ring-cyan-400",
+                "bg-cyan-500/20",
+              );
+
+              state.selectedLeftItem = parseInt(element.dataset.leftIndex);
+            });
+          });
+
+          const rightElements = document.querySelectorAll(
+            ".matching-right-item",
+          );
+
+          rightElements.forEach((element) => {
+            element.addEventListener("click", () => {
+              if (state.selectedLeftItem === null) {
+                showToast("Pilih Tahapan terlebih dahulu.", "warning");
+                return;
+              }
+
+              const rightIndex = parseInt(element.dataset.rightIndex);
+
+              const existingLeft = Object.keys(state.matchingPairs).find(
+                (key) => state.matchingPairs[key] === rightIndex,
+              );
+
+              if (existingLeft !== undefined) {
+                const oldRightElement = document.querySelector(
+                  `[data-right-index="${rightIndex}"]`,
+                );
+
+                if (oldRightElement) {
+                  oldRightElement.classList.remove(
+                    "bg-green-500/20",
+                    "ring-4",
+                    "ring-green-400",
+                  );
+                }
+
+                delete state.matchingPairs[existingLeft];
+                refreshMatchingStyles();
+              }
+
+              delete state.matchingPairs[state.selectedLeftItem];
+
+              state.matchingPairs[state.selectedLeftItem] = rightIndex;
+
+              const svg = document.getElementById("matching-svg");
+
+              if (svg) {
+                svg.innerHTML = "";
+              }
+
+              drawMatchingLines();
+
+              const btn = document.getElementById("btn-check-matching");
+
+              const totalPairs = Object.keys(state.matchingPairs).length;
+
+              if (totalPairs === question.leftItems.length) {
+                btn.disabled = false;
+
+                btn.classList.remove("opacity-50", "cursor-not-allowed");
+              } else {
+                btn.disabled = true;
+
+                btn.classList.add("opacity-50", "cursor-not-allowed");
+              }
+
+              refreshMatchingStyles();
+
+              leftElements.forEach((item) => {
+                item.classList.remove(
+                  "ring-4",
+                  "ring-cyan-400",
+                  "bg-cyan-500/20",
+                );
+              });
+
+              state.selectedLeftItem = null;
+
+              console.log(state.matchingPairs);
+            });
+          });
+
+          // render ulang garis dan warna berdasarkan data tersimpan
+          refreshMatchingStyles();
+          drawMatchingLines();
+
+          const totalPairs = Object.keys(state.matchingPairs).length;
+
+          if (totalPairs === question.leftItems.length) {
+            const btn = document.getElementById("btn-check-matching");
+
+            btn.disabled = false;
+
+            btn.classList.remove("opacity-50", "cursor-not-allowed");
+          }
+
+          document
+            .getElementById("btn-check-matching")
+            .addEventListener("click", () => {
+              const userAnswers = Object.values(state.matchingPairs);
+
+              const correctAnswers = question.answers;
+
+              let correct = true;
+
+              for (let i = 0; i < correctAnswers.length; i++) {
+                if (state.matchingPairs[i] !== correctAnswers[i]) {
+                  correct = false;
+                  break;
+                }
+              }
+
+              if (correct) {
+                showCorrectPopup();
+              } else {
+                showWrongPopup();
+              }
+            });
+          return;
+        }
+
+        if (question.type === "essay") {
+          const isLastQuestion =
+            state.currentQuestionIndex === assessmentQuestions.length - 1;
+
+          container.innerHTML = `
+            <div class="glass-card rounded-xl p-6">
+
+              <div class="mb-4">
+                <span class="text-yellow-400 font-semibold">
+                  Soal ${state.currentQuestionIndex + 1}
+                  dari ${assessmentQuestions.length}
+                </span>
+              </div>
+
+              <h3 class="text-xl font-semibold mb-6">
+                ${question.question}
+              </h3>
+
+              <div class="bg-slate-800 rounded-lg p-4 text-left">
+                <p class="text-yellow-400 font-semibold mb-2">
+                  Jawab secara lisan.
+                </p>
+
+                <p class="text-gray-300">
+                  Guru akan memverifikasi jawaban yang disampaikan.
+                </p>
+              </div>
+
+              <div class="mt-6 text-center">
+                <button
+                  id="btn-next-question"
+                  class="px-6 py-3 bg-green-500 rounded-lg font-semibold"
+                >
+                  ${isLastQuestion ? "✅ Selesai" : "Soal Berikutnya →"}
+                </button>
+              </div>
+
+            </div>
+          `;
+
+          document
+            .getElementById("btn-next-question")
+            .addEventListener("click", () => {
+              if (isLastQuestion) {
+                // reset asesmen
+                state.assessmentStarted = false;
+                state.currentQuestionIndex = 0;
+
+                // kembali ke simulator (Screen 2)
+                document
+                  .getElementById("screen-assessment")
+                  .classList.add("hidden");
+
+                document
+                  .getElementById("screen-conclusion")
+                  .classList.remove("hidden");
+
+                return;
+              }
+
+              state.currentQuestionIndex++;
+              showQuestion();
+            });
+
+          return;
+        }
+      }
+
+      function refreshMatchingStyles() {
+        document.querySelectorAll(".matching-right-item").forEach((item) => {
+          item.classList.remove("bg-green-500/20", "ring-4", "ring-green-400");
+        });
+
+        Object.values(state.matchingPairs).forEach((rightIndex) => {
+          const element = document.querySelector(
+            `[data-right-index="${rightIndex}"]`,
+          );
+
+          if (element) {
+            element.classList.add(
+              "bg-green-500/20",
+              "ring-4",
+              "ring-green-400",
+            );
+          }
+        });
+      }
+
+      function showCorrectPopup() {
+        const popup = document.createElement("div");
+
+        popup.className =
+          "fixed inset-0 bg-black/70 flex items-center justify-center z-50";
+
+        popup.innerHTML = `
+          <div class="bg-slate-800 rounded-2xl p-6 text-center max-w-md w-full border border-green-500">
+
+            <div class="text-6xl mb-4">
+              ✅
+            </div>
+
+            <h3 class="text-2xl font-bold text-green-400 mb-3">
+              Jawaban Benar!
+            </h3>
+
+            <p class="text-gray-300 mb-6">
+              Silakan menunjuk teman untuk mengerjakan soal berikutnya.
+            </p>
+
+            <button
+              id="btn-next-question"
+              class="px-6 py-3 bg-green-500 rounded-lg font-semibold"
+            >
+              Soal Berikutnya →
+            </button>
+
+          </div>
+        `;
+
+        document.body.appendChild(popup);
+
+        document
+          .getElementById("btn-next-question")
+          .addEventListener("click", () => {
+            popup.remove();
+
+            console.log("NEXT CLICK", state.currentQuestionIndex);
+
+            const currentQuestion =
+              assessmentQuestions[state.currentQuestionIndex];
+
+            if (currentQuestion.type === "matching" && state.matchingAnswers) {
+              delete state.matchingAnswers[currentQuestion.id];
+            }
+
+            state.currentQuestionIndex++;
+
+            showQuestion();
+          });
+      }
+
+      function showWrongPopup() {
+        const popup = document.createElement("div");
+
+        popup.className =
+          "fixed inset-0 bg-black/70 flex items-center justify-center z-50";
+
+        popup.innerHTML = `
+          <div class="bg-slate-800 rounded-2xl p-6 text-center max-w-md w-full border border-red-500">
+
+            <div class="text-6xl mb-4">
+              ❌
+            </div>
+
+            <h3 class="text-2xl font-bold text-red-400 mb-3">
+              Jawaban Kurang Tepat
+            </h3>
+
+            <p class="text-gray-300 mb-6">
+              Silakan kembali ke tempat duduk.
+            </p>
+            <p class="text-gray-300 mb-6">
+              Murid berikutnya akan dipilih oleh guru untuk menjawab soal.
+            </p>
+
+            <button
+              id="btn-retry-question"
+              class="px-6 py-3 bg-red-500 rounded-lg font-semibold"
+            >
+              Ulangi Soal
+            </button>
+
+          </div>
+        `;
+
+        document.body.appendChild(popup);
+
+        document
+          .getElementById("btn-retry-question")
+          .addEventListener("click", () => {
+            popup.remove();
+
+            state.selectedLeftItem = null;
+
+            const question = assessmentQuestions[state.currentQuestionIndex];
+
+            if (state.matchingAnswers && state.matchingAnswers[question.id]) {
+              state.matchingAnswers[question.id] = {};
+            }
+
+            state.matchingPairs = state.matchingAnswers[question.id];
+
+            const svg = document.getElementById("matching-svg");
+
+            if (svg) {
+              svg.innerHTML = "";
+            }
+
+            showQuestion();
+          });
+      }
+
+      // =====================
+      // RESET FUNCTIONALITY
+      // =====================
+      function resetSimulator() {
+        state.currentStep = 1;
+        state.collectedData = [];
+        state.processedData = [];
+        state.modelTrained = false;
+        state.modelAccuracy = 0;
+        state.selectedFeatures = {};
+        state.trainingInProgress = false;
+        currentDataset = "buah";
+
+        // Reset dataset selector
+        document.getElementById("dataset-selector").value = "buah";
+
+        // Reset UI
+        document.getElementById("collected-data-display").innerHTML =
+          '<p id="empty-hint" class="text-gray-500 text-sm w-full text-center py-8">Lepaskan data di sini...</p>';
+        document.getElementById("collected-count").textContent = "0";
+        document.getElementById("btn-next-step-1").disabled = true;
+        document.getElementById("btn-next-step-2").disabled = true;
+        document.getElementById("btn-next-step-3").disabled = true;
+        document.getElementById("btn-start-training").disabled = false;
+        document.getElementById("btn-start-training").textContent =
+          "🚀 Mulai Pelatihan";
+        document.getElementById("current-epoch").textContent = "0";
+        document.getElementById("current-accuracy").textContent = "0%";
+        document.getElementById("current-loss").textContent = "100%";
+        document.getElementById("training-progress").style.width = "0%";
+        document.getElementById("prediction-result").innerHTML =
+          '<p class="text-gray-500 text-center">Pilih fitur dan klik prediksi</p>';
+
+        // Reset button selections
+        document.querySelectorAll(".feature-btn").forEach((btn) => {
+          btn.classList.remove(
+            "border-cyan-500",
+            "bg-cyan-500/30",
+            "text-cyan-300",
+            "font-semibold",
+          );
+          btn.classList.add("border-transparent", "bg-slate-700");
+        });
+        document.getElementById("btn-predict").disabled = true;
+
+        generateDataItems();
+        showStep(1);
+        updateStats();
+
+        showToast("Simulasi direset!", "info");
+      }
+
+      // =====================
+      // EVENT LISTENERS
+      // =====================
+      document.addEventListener("DOMContentLoaded", () => {
+        // Initialize slider on apersepsi screen
+        initSlider();
+
+        // Navigation buttons
+        document.getElementById("btn-lanjutkan").onclick = () =>
+          showScreen("bumper");
+        document.getElementById("btn-mulai").onclick = () =>
+          showScreen("simulator");
+
+        // Step navigation
+        document.getElementById("btn-next-step-1").onclick = () => {
+          initStep2();
+          showStep(2);
+        };
+
+        document.getElementById("btn-next-step-2").onclick = () => {
+          showStep(3);
+        };
+
+        document.getElementById("btn-next-step-3").onclick = () => {
+          initStep4();
+          showStep(4);
+        };
+
+        // Training controls
+        document.getElementById("epoch-slider").oninput = (e) => {
+          document.getElementById("epoch-value").textContent = e.target.value;
+        };
+
+        document.getElementById("lr-slider").oninput = (e) => {
+          document.getElementById("lr-value").textContent = (
+            e.target.value / 100
+          ).toFixed(2);
+        };
+
+        document.getElementById("btn-start-training").onclick = startTraining;
+
+        // Prediction
+        document.getElementById("btn-predict").onclick = makePrediction;
+
+        // Utility buttons
+        document.getElementById("btn-reset").onclick = resetSimulator;
+
+        // Assessment button
+        document.getElementById("btn-assessment").onclick = () => {
+          document.getElementById("screen-simulator").classList.add("hidden");
+
+          document
+            .getElementById("screen-assessment")
+            .classList.remove("hidden");
+
+          state.currentQuestionIndex = 0;
+          state.assessmentStarted = false;
+
+          showQuestion();
+        };
+
+        //Ulangi Simulasi
+        const restartBtn = document.getElementById("btn-restart-simulation");
+
+        if (restartBtn) {
+          restartBtn.addEventListener("click", () => {
+            window.location.reload();
+          });
+        }
+
+        // Finish button - complete reset and return to start
+        const finishBtn = document.getElementById("btn-finish");
+        if (finishBtn) {
+          finishBtn.addEventListener("click", () => {
+            // Reset all state
+            state.currentStep = 1;
+            state.collectedData = [];
+            state.processedData = [];
+            state.modelTrained = false;
+            state.modelAccuracy = 0;
+            state.selectedFeatures = {};
+            state.trainingInProgress = false;
+            currentDataset = "buah";
+
+            // Reset dataset selector
+            document.getElementById("dataset-selector").value = "buah";
+
+            document.getElementById("collected-data-display").innerHTML = "";
+            document.getElementById("raw-data-list").innerHTML = "";
+            document.getElementById("processed-data-list").innerHTML = "";
+            document.getElementById("feature-encoding-grid").innerHTML = "";
+            document.getElementById("prediction-result").innerHTML = `
+              <div class="text-center text-gray-500 py-8">
+                Pilih fitur dan klik tombol prediksi untuk melihat hasil.
+              </div>
+            `;
+
+            generateDataItems();
+            updateStats();
+            updateInstructions();
+
+            document
+              .getElementById("alternative-candidates-panel")
+              .classList.add("hidden");
+
+            document.getElementById("alternative-candidates-list").innerHTML =
+              "";
+
+            // Reset tampilan ke langkah pertama
+            showStep(1);
+
+            // Show apersepsi screen
+            showScreen("apersepsi");
+            showToast("Simulasi selesai! Kembali ke halaman awal.", "success");
+          });
+        }
+
+        const backAssessmentBtn = document.getElementById("btn-back-simulator");
+
+        if (backAssessmentBtn) {
+          backAssessmentBtn.addEventListener("click", () => {
+            state.assessmentStarted = false;
+            state.currentQuestionIndex = 0;
+
+            document
+              .getElementById("assessment-intro")
+              .classList.remove("hidden");
+
+            document
+              .getElementById("screen-assessment")
+              .classList.add("hidden");
+
+            document
+              .getElementById("screen-simulator")
+              .classList.remove("hidden");
+          });
+        }
+
+        // Modal
+        document.getElementById("btn-petunjuk").onclick = () => {
+          document.getElementById("modal-petunjuk").classList.remove("hidden");
+          document.getElementById("modal-petunjuk").classList.add("flex");
+        };
+
+        document.getElementById("close-petunjuk").onclick = () => {
+          document.getElementById("modal-petunjuk").classList.add("hidden");
+          document.getElementById("modal-petunjuk").classList.remove("flex");
+        };
+
+        document.getElementById("modal-petunjuk").onclick = (e) => {
+          if (e.target === document.getElementById("modal-petunjuk")) {
+            document.getElementById("modal-petunjuk").classList.add("hidden");
+            document.getElementById("modal-petunjuk").classList.remove("flex");
+          }
+        };
+
+        // Virtual keyboard
+        document.querySelectorAll(".keyboard-key").forEach((key) => {
+          key.onclick = () => {
+            const activeInput = document.querySelector("input:focus");
+            if (activeInput) {
+              const keyText = key.textContent;
+              if (keyText === "⌫") {
+                activeInput.value = activeInput.value.slice(0, -1);
+              } else if (keyText === "SPACE") {
+                activeInput.value += " ";
+              } else if (keyText !== "Done") {
+                activeInput.value += keyText.toLowerCase();
+              }
+              activeInput.dispatchEvent(new Event("input"));
+            }
+          };
+        });
+
+        document.getElementById("keyboard-done").onclick = () => {
+          document.getElementById("virtual-keyboard").classList.add("hidden");
+          document.activeElement.blur();
+        };
+
+        // Dataset selector change event
+        document.getElementById("dataset-selector").onchange = (e) => {
+          currentDataset = e.target.value;
+
+          // Reset state
+          state.collectedData = [];
+          state.processedData = [];
+          state.modelTrained = false;
+          state.modelAccuracy = 0;
+          state.selectedFeatures = {};
+          state.trainingInProgress = false;
+
+          // Reset tampilan pengumpulan data
+          document.getElementById("collected-data-display").innerHTML =
+            '<p id="empty-hint" class="text-gray-500 text-sm w-full text-center py-8">Lepaskan data di sini...</p>';
+
+          document.getElementById("collected-count").textContent = "0";
+
+          // Reset tampilan preprocessing
+          document.getElementById("raw-data-list").innerHTML = "";
+          document.getElementById("processed-data-list").innerHTML = "";
+          document.getElementById("processed-count").textContent = "0";
+
+          // Reset training
+          document.getElementById("current-epoch").textContent = "0";
+          document.getElementById("current-accuracy").textContent = "0%";
+          document.getElementById("current-loss").textContent = "100%";
+          document.getElementById("training-progress").style.width = "0%";
+
+          document.getElementById("btn-start-training").disabled = false;
+          document.getElementById("btn-start-training").textContent =
+            "🚀 Mulai Pelatihan";
+
+          // Reset prediction
+          document.getElementById("prediction-result").innerHTML =
+            '<p class="text-gray-500 text-center">Pilih fitur dan klik prediksi</p>';
+
+          document.getElementById("btn-predict").disabled = true;
+
+          // Tombol navigasi
+          document.getElementById("btn-next-step-1").disabled = true;
+          document.getElementById("btn-next-step-2").disabled = true;
+          document.getElementById("btn-next-step-3").disabled = true;
+
+          // Kembali ke tahap 1
+          showStep(1);
+
+          generateDataItems();
+          updateStats();
+          updateInstructions();
+
+          showToast(
+            `Dataset diubah ke ${allDatasets[currentDataset].name}`,
+            "info",
+          );
+        };
+      });
+
+      // Initialize Element SDK
+      const defaultConfig = {
+        main_title: "Dari Data ke Prediksi",
+      };
+
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (config) => {
+            // Update any configurable elements
+          },
+          mapToCapabilities: (config) => ({
+            recolorables: [],
+            borderables: [],
+            fontEditable: undefined,
+            fontSizeable: undefined,
+          }),
+          mapToEditPanelValues: (config) =>
+            new Map([
+              ["main_title", config.main_title || defaultConfig.main_title],
+            ]),
+        });
+      }
+    </script>
+    <script>
+      (function () {
+        function c() {
+          var b = a.contentDocument || a.contentWindow.document;
+          if (b) {
+            var d = b.createElement("script");
+            d.innerHTML =
+              "window.__CF$cv$params={r:'9b82163e7357dac0',t:'MTc2NzQzOTAxNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";
+            b.getElementsByTagName("head")[0].appendChild(d);
+          }
+        }
+        if (document.body) {
+          var a = document.createElement("iframe");
+          a.height = 1;
+          a.width = 1;
+          a.style.position = "absolute";
+          a.style.top = 0;
+          a.style.left = 0;
+          a.style.border = "none";
+          a.style.visibility = "hidden";
+          document.body.appendChild(a);
+          if ("loading" !== document.readyState) c();
+          else if (window.addEventListener)
+            document.addEventListener("DOMContentLoaded", c);
+          else {
+            var e = document.onreadystatechange || function () {};
+            document.onreadystatechange = function (b) {
+              e(b);
+              "loading" !== document.readyState &&
+                ((document.onreadystatechange = e), c());
+            };
+          }
+        }
+      })();
+    </script>
+  </body>
+</html>
